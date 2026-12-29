@@ -1,0 +1,3170 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <title>/plannerapp — Social Media Content Planner</title>
+  <style>
+    :root {
+      --bg-outer: #e6ebf2;
+      --bg-app: #f6f8fb;
+      --bg-surface: #ffffff;
+      --bg-surface-2: #eff2f7;
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-soft: rgba(37, 99, 235, 0.12);
+      --danger: #dc2626;
+      --danger-soft: rgba(220, 38, 38, 0.12);
+      --success: #059669;
+      --success-soft: rgba(5, 150, 105, 0.12);
+      --warning: #d97706;
+      --warning-soft: rgba(217, 119, 6, 0.12);
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 10px 28px rgba(15, 23, 42, 0.09);
+      --radius-sm: 10px;
+      --radius-md: 14px;
+      --radius-lg: 20px;
+      --nav-height: 68px;
+      --sidebar-w: 0px;
+    }
+
+    [data-theme="dark"] {
+      --bg-outer: #070b14;
+      --bg-app: #0d1321;
+      --bg-surface: #151d2f;
+      --bg-surface-2: #1e2940;
+      --text-primary: #f1f5f9;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+      --border: #26334d;
+      --primary: #3b82f6;
+      --primary-hover: #60a5fa;
+      --primary-soft: rgba(59, 130, 246, 0.18);
+      --danger: #f87171;
+      --danger-soft: rgba(248, 113, 113, 0.16);
+      --success: #34d399;
+      --success-soft: rgba(52, 211, 153, 0.16);
+      --warning: #fbbf24;
+      --warning-soft: rgba(251, 191, 36, 0.16);
+      --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.3);
+      --shadow-md: 0 14px 34px rgba(0, 0, 0, 0.5);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg-app);
+      color: var(--text-primary);
+      line-height: 1.45;
+      min-height: 100vh;
+    }
+
+    .app-shell {
+      width: 100%;
+      min-height: 100vh;
+      background: var(--bg-app);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      padding-left: var(--sidebar-w);
+      transition: padding-left 0.2s ease;
+    }
+
+    /* SCROLL FADE-IN & FADE-OUT ANIMATION */
+    .reveal-on-scroll {
+      opacity: 0;
+      transform: translateY(18px) scale(0.97);
+      transition: opacity 0.45s cubic-bezier(0.16, 1, 0.3, 1), transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+      will-change: opacity, transform;
+    }
+    .reveal-on-scroll.is-visible {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    /* Header */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 25;
+      background: rgba(255, 255, 255, 0.86);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: calc(12px + env(safe-area-inset-top)) 16px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    [data-theme="dark"] .app-header {
+      background: rgba(21, 29, 47, 0.88);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .header-desktop-cta { display: none; }
+    .header-desktop-title { display: none; }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .brand-logo {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #2563eb, #6366f1);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 14px;
+      letter-spacing: -0.02em;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.28);
+      flex-shrink: 0;
+    }
+    .brand-text {
+      min-width: 0;
+    }
+    .brand-text h1 {
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.15;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+    .brand-slash {
+      color: var(--primary);
+      margin-right: 1px;
+    }
+    .brand-text p {
+      font-size: 11px;
+      color: var(--text-muted);
+      max-width: 240px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .icon-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg-surface);
+      color: var(--text-secondary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background 0.16s ease, transform 0.12s ease;
+      flex-shrink: 0;
+    }
+    .icon-btn:active { transform: scale(0.94); }
+
+    /* GitHub Sync Header Button & Status */
+    .sync-btn {
+      height: 36px;
+      padding: 0 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg-surface);
+      color: var(--text-secondary);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11.5px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      transition: background 0.16s ease, border-color 0.16s ease, transform 0.12s ease;
+      flex-shrink: 0;
+    }
+    .sync-btn:active { transform: scale(0.95); }
+    .sync-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--text-muted);
+      flex-shrink: 0;
+    }
+    .sync-btn[data-status="synced"] .sync-dot { background: var(--success); }
+    .sync-btn[data-status="syncing"] .sync-dot { background: var(--primary); }
+    .sync-btn[data-status="error"] .sync-dot { background: var(--danger); }
+    .sync-btn[data-status="offline"] .sync-dot { background: var(--warning); }
+    .sync-btn[data-status="syncing"] .sync-icon { animation: ghSpin 0.9s linear infinite; }
+    .sync-label { display: none; }
+    @keyframes ghSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .gh-sync-card {
+      border-color: var(--primary);
+    }
+    .gh-form-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+    .pw-wrap {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+    .pw-wrap input { flex: 1; }
+    .gh-actions-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .gh-status-box {
+      margin-top: 10px;
+      padding: 9px 11px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-app);
+      border: 1px solid var(--border);
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      line-height: 1.45;
+    }
+    .gh-security-note {
+      margin-top: 8px;
+      font-size: 11px;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+
+    /* Main Content */
+    .main-content {
+      flex: 1;
+      width: 100%;
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 16px 16px calc(var(--nav-height) + env(safe-area-inset-bottom) + 30px);
+    }
+
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    /* Responsive Layout Wrappers */
+    .today-top-grid,
+    .today-main-grid,
+    .ideas-layout,
+    .fondasi-grid,
+    .data-grid,
+    .cards-grid-2,
+    .cards-grid-cal,
+    .ws-layout {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+    .today-top-grid { margin-bottom: 14px; }
+    .today-top-grid .hero-card,
+    .today-top-grid .stats-grid { margin-bottom: 0; }
+    .cards-grid-2 .item-card,
+    .cards-grid-cal .item-card,
+    .fondasi-grid .card,
+    .data-grid .card {
+      margin-bottom: 0;
+    }
+    .cards-grid-2 .item-card,
+    .cards-grid-cal .item-card {
+      display: flex;
+      flex-direction: column;
+    }
+    .cards-grid-2 .item-footer,
+    .cards-grid-cal .item-footer {
+      margin-top: auto;
+    }
+
+    /* Section Header */
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin: 14px 0 10px;
+    }
+    .section-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+    .section-sub {
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    /* Hero Card */
+    .hero-card {
+      background: linear-gradient(135deg, #2563eb 0%, #4f46e5 100%);
+      color: #fff;
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      margin-bottom: 14px;
+      box-shadow: 0 10px 24px rgba(37, 99, 235, 0.24);
+      position: relative;
+      overflow: hidden;
+    }
+    .hero-card::after {
+      content: "";
+      position: absolute;
+      width: 140px;
+      height: 140px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.1);
+      top: -45px;
+      right: -30px;
+      pointer-events: none;
+    }
+    .hero-date { font-size: 12px; opacity: 0.88; margin-bottom: 4px; }
+    .hero-title { font-size: 19px; font-weight: 700; letter-spacing: -0.02em; margin-bottom: 12px; }
+    .hero-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    /* Cards & Grids */
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 12px;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 9px;
+      margin-bottom: 14px;
+    }
+    .stat-box {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 10px;
+      box-shadow: var(--shadow-sm);
+    }
+    .stat-num {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--text-primary);
+      line-height: 1.15;
+      margin-bottom: 3px;
+    }
+    .stat-label {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-weight: 500;
+      line-height: 1.25;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 13px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      font-size: 12.5px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      transition: opacity 0.15s ease, transform 0.12s ease, background 0.15s ease;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-white { background: #fff; color: #1d4ed8; }
+    .btn-ghost-white { background: rgba(255,255,255,0.18); color: #fff; border-color: rgba(255,255,255,0.28); }
+    .btn-secondary { background: var(--bg-surface-2); color: var(--text-primary); border-color: var(--border); }
+    .btn-danger { background: var(--danger-soft); color: var(--danger); }
+    .btn-sm { padding: 6px 10px; font-size: 11.5px; border-radius: 8px; }
+    .btn-block { width: 100%; }
+
+    /* Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 10.5px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .badge-format { background: var(--bg-surface-2); color: var(--text-secondary); }
+    .badge-stage { background: var(--primary-soft); color: var(--primary); }
+    .badge-done { background: var(--success-soft); color: var(--success); }
+    .badge-warn { background: var(--warning-soft); color: var(--warning); }
+
+    /* Pillar Progress */
+    .pillar-bar-item { margin-bottom: 10px; }
+    .pillar-bar-item:last-child { margin-bottom: 0; }
+    .pillar-bar-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      margin-bottom: 4px;
+    }
+    .pillar-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      display: inline-block;
+      margin-right: 6px;
+    }
+    .pillar-track {
+      height: 7px;
+      border-radius: 999px;
+      background: var(--bg-surface-2);
+      overflow: hidden;
+    }
+    .pillar-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+
+    /* Forms */
+    .form-group { margin-bottom: 11px; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    label.form-label {
+      display: block;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 4px;
+    }
+    input[type="text"],
+    input[type="url"],
+    input[type="password"],
+    input[type="number"],
+    input[type="date"],
+    input[type="time"],
+    select,
+    textarea {
+      width: 100%;
+      padding: 9px 11px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-app);
+      color: var(--text-primary);
+      font-size: 13px;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px var(--primary-soft);
+    }
+    textarea { resize: vertical; min-height: 70px; }
+
+    /* Segmented Tabs & Chips */
+    .segmented {
+      display: flex;
+      background: var(--bg-surface-2);
+      padding: 4px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      margin-bottom: 12px;
+    }
+    .segmented button {
+      flex: 1;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 8px 6px;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+    .segmented button.active {
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .chips-scroll {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 8px;
+      scrollbar-width: none;
+    }
+    .chips-scroll::-webkit-scrollbar { display: none; }
+    .chip {
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg-surface);
+      color: var(--text-secondary);
+      font-size: 11.5px;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .chip.active {
+      background: var(--text-primary);
+      color: var(--bg-surface);
+      border-color: var(--text-primary);
+    }
+
+    /* Content Item Cards */
+    .item-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 13px;
+      margin-bottom: 10px;
+      box-shadow: var(--shadow-sm);
+    }
+    .item-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .item-badges { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+    .item-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 4px;
+      line-height: 1.35;
+    }
+    .item-hook {
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-bottom: 8px;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .item-ref {
+      display: inline-block;
+      font-size: 11px;
+      color: var(--primary);
+      text-decoration: none;
+      margin-bottom: 8px;
+      word-break: break-all;
+    }
+    .item-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border);
+      font-size: 11.5px;
+      color: var(--text-muted);
+      flex-wrap: wrap;
+    }
+
+    .cal-row { display: flex; gap: 11px; align-items: flex-start; }
+    .date-badge {
+      min-width: 46px;
+      height: 46px;
+      border-radius: 10px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      line-height: 1.05;
+      flex-shrink: 0;
+    }
+    .date-badge .day { font-size: 15px; }
+    .date-badge .mon { font-size: 10px; text-transform: uppercase; }
+
+    .inline-select {
+      width: auto !important;
+      padding: 4px 8px !important;
+      font-size: 11px !important;
+      font-weight: 600;
+      border-radius: 8px !important;
+      background: var(--bg-surface-2) !important;
+    }
+
+    /* Asset Progress */
+    .mini-progress {
+      height: 5px;
+      width: 68px;
+      border-radius: 999px;
+      background: var(--bg-surface-2);
+      overflow: hidden;
+      display: inline-block;
+      vertical-align: middle;
+      margin-left: 6px;
+    }
+    .mini-progress-fill {
+      height: 100%;
+      background: var(--success);
+      border-radius: 999px;
+    }
+
+    /* Insights Metrics */
+    .metrics-grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin: 8px 0;
+    }
+    .metric-mini {
+      background: var(--bg-app);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 4px;
+      text-align: center;
+    }
+    .metric-mini label {
+      display: block;
+      font-size: 10px;
+      color: var(--text-muted);
+      margin-bottom: 2px;
+    }
+    .metric-mini input {
+      padding: 3px;
+      font-size: 12px;
+      font-weight: 700;
+      text-align: center;
+      border: none;
+      background: transparent;
+    }
+    .metric-mini input:focus { box-shadow: none; background: var(--bg-surface); }
+
+    .framework-guide {
+      font-size: 11.5px;
+      color: var(--primary);
+      background: var(--primary-soft);
+      padding: 8px 10px;
+      border-radius: 8px;
+      margin-bottom: 10px;
+      line-height: 1.4;
+    }
+
+    .checklist {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+    }
+    .check-item {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 9px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--bg-app);
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .check-item input { width: 15px; height: 15px; accent-color: var(--primary); }
+
+    .copy-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--bg-app);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+      margin-bottom: 8px;
+    }
+    .copy-box-text {
+      flex: 1;
+      font-size: 12px;
+      color: var(--text-secondary);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .pillar-setting-row {
+      display: grid;
+      grid-template-columns: 30px 1fr 68px;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    .pillar-color-input {
+      width: 28px;
+      height: 28px;
+      padding: 0;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: transparent;
+      cursor: pointer;
+    }
+    .warning-banner {
+      margin-top: 10px;
+      padding: 8px 10px;
+      border-radius: 9px;
+      background: var(--warning-soft);
+      color: var(--warning);
+      font-size: 11.5px;
+      font-weight: 600;
+      line-height: 1.35;
+    }
+    .top-post-card {
+      background: var(--primary-soft);
+      border: 1px solid var(--primary);
+      border-radius: var(--radius-md);
+      padding: 11px 13px;
+      margin-bottom: 12px;
+      font-size: 12px;
+      line-height: 1.4;
+    }
+
+    .empty-state {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 26px 14px;
+      border: 1px dashed var(--border);
+      border-radius: var(--radius-md);
+      background: var(--bg-surface);
+      color: var(--text-muted);
+      font-size: 12.5px;
+      margin-bottom: 12px;
+    }
+
+    /* Bottom Navigation (Mobile) -> Sidebar (Tablet & Desktop) */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      width: 100%;
+      height: calc(var(--nav-height) + env(safe-area-inset-bottom));
+      padding-bottom: env(safe-area-inset-bottom);
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      z-index: 30;
+    }
+    [data-theme="dark"] .bottom-nav {
+      background: rgba(21, 29, 47, 0.92);
+    }
+    .sidebar-brand,
+    .sidebar-cta,
+    .sidebar-footer {
+      display: none;
+    }
+    .nav-items-group {
+      display: contents;
+    }
+    .nav-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      font-size: 11px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      position: relative;
+      transition: background 0.16s ease, color 0.16s ease;
+    }
+    .nav-btn svg { width: 21px; height: 21px; stroke-width: 2; flex-shrink: 0; }
+    .nav-btn.active { color: var(--primary); }
+    .nav-btn.active::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      width: 28px;
+      height: 3px;
+      border-radius: 0 0 4px 4px;
+      background: var(--primary);
+    }
+
+    /* Modal Workshop */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(9, 13, 22, 0.56);
+      backdrop-filter: blur(3px);
+      z-index: 50;
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-sheet {
+      width: 100%;
+      max-width: 480px;
+      max-height: 92vh;
+      background: var(--bg-surface);
+      border-radius: 22px 22px 0 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 -10px 30px rgba(0,0,0,0.2);
+      animation: sheetUp 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    @keyframes sheetUp {
+      from { transform: translateY(100%); }
+      to { transform: translateY(0); }
+    }
+    @keyframes modalPop {
+      from { opacity: 0; transform: scale(0.96) translateY(10px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .modal-header {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .modal-header h2 { font-size: 15px; font-weight: 700; }
+    .modal-body { padding: 15px 16px; overflow-y: auto; flex: 1; }
+    .modal-footer {
+      padding: 12px 16px calc(14px + env(safe-area-inset-bottom));
+      border-top: 1px solid var(--border);
+      display: flex;
+      gap: 8px;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      top: calc(14px + env(safe-area-inset-top));
+      left: 50%;
+      transform: translateX(-50%) translateY(-90px);
+      background: #0f172a;
+      color: #fff;
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      box-shadow: var(--shadow-md);
+      z-index: 100;
+      transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+      pointer-events: none;
+      max-width: 90%;
+      text-align: center;
+    }
+    [data-theme="dark"] .toast { background: #f1f5f9; color: #0f172a; }
+    .toast.show { transform: translateX(-50%) translateY(0); }
+
+    /* =====================================================================
+       RESPONSIVE BREAKPOINTS: TABLET (>= 768px) & DESKTOP (>= 1024px)
+       ===================================================================== */
+    @media (min-width: 768px) {
+      :root {
+        --sidebar-w: 88px;
+      }
+
+      .app-header {
+        padding: 14px 24px;
+      }
+      .brand-text p {
+        max-width: 440px;
+      }
+      .header-desktop-cta {
+        display: inline-flex;
+      }
+      .sync-label {
+        display: inline;
+      }
+      .gh-sync-card {
+        grid-column: 1 / -1;
+      }
+      .gh-form-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .gh-actions-row {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+      .main-content {
+        padding: 20px 24px 42px;
+      }
+
+      /* Tablet Navigation Rail */
+      .bottom-nav {
+        top: 0;
+        bottom: 0;
+        left: 0;
+        right: auto;
+        width: var(--sidebar-w);
+        height: 100vh;
+        padding: 16px 10px;
+        border-top: none;
+        border-right: 1px solid var(--border);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 14px;
+      }
+      .sidebar-brand {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        width: 100%;
+      }
+      .sidebar-brand-text {
+        display: none;
+      }
+      .nav-items-group {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        width: 100%;
+      }
+      .nav-btn {
+        width: 100%;
+        padding: 10px 6px;
+        border-radius: 12px;
+      }
+      .nav-btn:hover {
+        background: var(--bg-surface-2);
+        color: var(--text-primary);
+      }
+      .nav-btn.active {
+        background: var(--primary-soft);
+        color: var(--primary);
+      }
+      .nav-btn.active::before {
+        display: none;
+      }
+
+      /* Tablet 2-Column Grids */
+      .cards-grid-2,
+      .cards-grid-cal {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+      }
+      .fondasi-grid,
+      .data-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 14px;
+      }
+
+      /* Modal Workshop: Centered Dialog on Tablet & Desktop */
+      .modal-backdrop {
+        align-items: center;
+        padding: 20px;
+      }
+      .modal-sheet {
+        max-width: 680px;
+        max-height: 88vh;
+        border-radius: 20px;
+        box-shadow: var(--shadow-md);
+        animation: modalPop 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+      }
+      .modal-footer {
+        padding: 14px 18px;
+      }
+    }
+
+    @media (min-width: 1024px) {
+      :root {
+        --sidebar-w: 248px;
+      }
+
+      .app-header .brand {
+        display: none;
+      }
+      .header-desktop-title {
+        display: block;
+        font-size: 18px;
+        font-weight: 800;
+        letter-spacing: -0.02em;
+        color: var(--text-primary);
+      }
+
+      /* Desktop Full Sidebar */
+      .bottom-nav {
+        align-items: stretch;
+        padding: 20px 14px;
+      }
+      .sidebar-brand {
+        justify-content: flex-start;
+        padding: 0 6px 6px;
+      }
+      .sidebar-brand-text {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+      }
+      .sidebar-brand-text strong {
+        font-size: 16px;
+        font-weight: 800;
+        letter-spacing: -0.03em;
+        line-height: 1.15;
+        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+        color: var(--text-primary);
+      }
+      .sidebar-brand-text span {
+        font-size: 11px;
+        color: var(--text-muted);
+      }
+      .sidebar-cta {
+        display: block;
+      }
+      .nav-btn {
+        flex-direction: row;
+        justify-content: flex-start;
+        gap: 11px;
+        padding: 11px 12px;
+        font-size: 13px;
+      }
+      .sidebar-footer {
+        display: block;
+        margin-top: auto;
+        padding: 12px;
+        border-radius: var(--radius-md);
+        background: var(--bg-app);
+        border: 1px solid var(--border);
+      }
+      .sidebar-footer-label {
+        font-size: 10.5px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: var(--primary);
+        margin-bottom: 4px;
+      }
+      .sidebar-footer-text {
+        font-size: 11.5px;
+        color: var(--text-secondary);
+        line-height: 1.4;
+        display: -webkit-box;
+        -webkit-line-clamp: 4;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+      }
+
+      /* Desktop Multi-Column Layouts */
+      .today-top-grid {
+        grid-template-columns: 1.35fr 1fr;
+        gap: 14px;
+        align-items: stretch;
+      }
+      .today-top-grid .stats-grid {
+        align-content: stretch;
+      }
+      .today-top-grid .stat-box {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        padding: 16px 14px;
+      }
+      .today-main-grid {
+        grid-template-columns: minmax(0, 1.65fr) minmax(280px, 1fr);
+        gap: 18px;
+        align-items: start;
+      }
+      .today-col-side {
+        position: sticky;
+        top: 82px;
+      }
+      .ideas-layout {
+        grid-template-columns: minmax(300px, 360px) minmax(0, 1fr);
+        gap: 18px;
+        align-items: start;
+      }
+      .ideas-form-sticky {
+        position: sticky;
+        top: 82px;
+        margin-bottom: 0;
+      }
+      .cards-grid-cal[data-mode="batching"] {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+      .data-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+
+      /* Desktop 2-Column Workshop Modal */
+      .modal-sheet {
+        max-width: 900px;
+      }
+      .ws-layout {
+        grid-template-columns: 1fr 1.15fr;
+        gap: 20px;
+        align-items: start;
+      }
+      .ws-divider {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Header -->
+    <header class="app-header">
+      <div class="brand">
+        <div class="brand-logo">/p</div>
+        <div class="brand-text">
+          <h1><span class="brand-slash">/</span>plannerapp</h1>
+          <p id="headerNicheSnippet">Social Media Content Planner</p>
+        </div>
+      </div>
+      <div class="header-desktop-title" id="headerDesktopTitle">Hari Ini</div>
+      <div class="header-actions">
+        <button type="button" class="btn btn-primary btn-sm header-desktop-cta" onclick="openWorkshop(null)">+ Konten Baru</button>
+        <button type="button" class="sync-btn" id="headerSyncBtn" data-status="unconfigured" title="Status GitHub Cloud Sync">
+          <span class="sync-dot"></span>
+          <svg class="sync-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="23 4 23 10 17 10"></polyline>
+            <polyline points="1 20 1 14 7 14"></polyline>
+            <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+          </svg>
+          <span class="sync-label" id="headerSyncLabel">GitHub Sync</span>
+        </button>
+        <button class="icon-btn" id="themeToggleBtn" aria-label="Ganti Tema" title="Ganti Tema">
+          <svg id="themeIcon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Views -->
+    <main class="main-content">
+      <!-- TAB 1: HARI INI -->
+      <section id="tab-today" class="tab-panel active">
+        <div class="today-top-grid">
+          <div class="hero-card reveal-on-scroll">
+            <div class="hero-date" id="todayDateText">Selasa, 29 Desember 2026</div>
+            <div class="hero-title">Halo! Siap Eksekusi Konten?</div>
+            <div class="hero-actions">
+              <button class="btn btn-white" type="button" onclick="openWorkshop(null)">+ Konten Baru</button>
+              <button class="btn btn-ghost-white" type="button" onclick="switchTab('ideas')">Bank Ide</button>
+            </div>
+          </div>
+
+          <div class="stats-grid reveal-on-scroll">
+            <div class="stat-box">
+              <div class="stat-num" id="statWeekSchedule">0</div>
+              <div class="stat-label">Jadwal Minggu Ini</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-num" id="statReadyUpload">0</div>
+              <div class="stat-label">Siap Upload</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-num" id="statTotalIdeas">0</div>
+              <div class="stat-label">Total Bank Ide</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="today-main-grid">
+          <div class="today-col-main">
+            <div class="section-header reveal-on-scroll">
+              <h2 class="section-title">Fokus Eksekusi Hari Ini</h2>
+              <span class="section-sub">Prioritas aktif</span>
+            </div>
+            <div id="todayFocusList" class="cards-grid-2"></div>
+
+            <div class="section-header reveal-on-scroll">
+              <h2 class="section-title">Jadwal Tayang Terdekat</h2>
+              <button class="btn btn-sm btn-secondary" type="button" onclick="switchTab('calendar', 'schedule')">Lihat Semua</button>
+            </div>
+            <div id="todayUpcomingList" class="cards-grid-2"></div>
+          </div>
+
+          <div class="today-col-side">
+            <div class="section-header reveal-on-scroll">
+              <h2 class="section-title">Proporsi Pilar Konten</h2>
+              <span class="section-sub">Target vs Aktual</span>
+            </div>
+            <div class="card reveal-on-scroll" id="pillarProportionCard"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: IDE -->
+      <section id="tab-ideas" class="tab-panel">
+        <div class="ideas-layout">
+          <div class="card reveal-on-scroll ideas-form-sticky">
+            <div class="section-header" style="margin-top:0;">
+              <h2 class="section-title">Input Cepat Bank Ide</h2>
+              <span class="badge badge-stage">Idea Vault</span>
+            </div>
+            <form id="quickIdeaForm">
+              <div class="form-group">
+                <input type="text" id="ideaTitle" placeholder="Tulis judul atau gagasan ide..." required />
+              </div>
+              <div class="form-group">
+                <input type="url" id="ideaRef" placeholder="Link referensi (opsional)" />
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label" for="ideaPillar">Pilar Konten</label>
+                  <select id="ideaPillar"></select>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="ideaFormat">Format</label>
+                  <select id="ideaFormat">
+                    <option value="Reels">Reels</option>
+                    <option value="Carousel">Carousel</option>
+                    <option value="Story">Story</option>
+                    <option value="Feed">Feed</option>
+                  </select>
+                </div>
+              </div>
+              <button type="submit" class="btn btn-primary btn-block">Simpan ke Bank Ide</button>
+            </form>
+          </div>
+
+          <div>
+            <div class="section-header reveal-on-scroll" style="margin-top:0;">
+              <h2 class="section-title">Daftar Ide</h2>
+              <span class="section-sub" id="ideaCountLabel">0 ide</span>
+            </div>
+
+            <div class="chips-scroll reveal-on-scroll" id="ideaStatusChips">
+              <button type="button" class="chip active" data-status="Semua">Semua Status</button>
+              <button type="button" class="chip" data-status="Backlog">Backlog</button>
+              <button type="button" class="chip" data-status="Dipilih">Dipilih</button>
+            </div>
+            <div class="chips-scroll reveal-on-scroll" id="ideaPillarChips"></div>
+
+            <div id="ideaListContainer" class="cards-grid-2"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: KALENDER -->
+      <section id="tab-calendar" class="tab-panel">
+        <div class="section-header reveal-on-scroll" style="margin-top:0;">
+          <h2 class="section-title">Alur Kerja & Jadwal</h2>
+          <button class="btn btn-primary btn-sm" type="button" onclick="openWorkshop(null)">+ Konten Baru</button>
+        </div>
+
+        <div class="segmented reveal-on-scroll">
+          <button type="button" id="calModeBatchBtn" class="active" onclick="setCalendarMode('batching')">Pipeline</button>
+          <button type="button" id="calModeSchedBtn" onclick="setCalendarMode('schedule')">Kalender</button>
+        </div>
+
+        <div id="batchStageChips" class="chips-scroll reveal-on-scroll"></div>
+        <div id="calendarListContainer" class="cards-grid-cal" data-mode="batching"></div>
+      </section>
+
+      <!-- TAB 4: EVALUASI -->
+      <section id="tab-evaluate" class="tab-panel">
+        <div class="segmented reveal-on-scroll">
+          <button type="button" id="evalSubInsightsBtn" class="active" onclick="setEvalSubTab('insights')">Insights</button>
+          <button type="button" id="evalSubFondasiBtn" onclick="setEvalSubTab('fondasi')">Fondasi</button>
+          <button type="button" id="evalSubDataBtn" onclick="setEvalSubTab('data')">Data</button>
+        </div>
+
+        <!-- Sub-tab Insights -->
+        <div id="eval-insights">
+          <div class="stats-grid reveal-on-scroll">
+            <div class="stat-box">
+              <div class="stat-num" id="topReachVal">0</div>
+              <div class="stat-label">Total Reach</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-num" id="topSavesVal">0</div>
+              <div class="stat-label">Total Saves</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-num" id="topSharesVal">0</div>
+              <div class="stat-label">Total Shares</div>
+            </div>
+          </div>
+          <div id="topPerformingBanner" class="reveal-on-scroll"></div>
+
+          <div class="section-header reveal-on-scroll">
+            <h2 class="section-title">Log Performa Konten Tayang</h2>
+            <span class="section-sub">Auto-save</span>
+          </div>
+          <div id="publishedLogContainer" class="cards-grid-2"></div>
+        </div>
+
+        <!-- Sub-tab Fondasi -->
+        <div id="eval-fondasi" style="display:none;">
+          <div class="fondasi-grid">
+            <div style="display:flex; flex-direction:column; gap:14px;">
+              <div class="card reveal-on-scroll">
+                <h2 class="section-title" style="margin-bottom:8px;">Identitas Niche</h2>
+                <div class="form-group">
+                  <textarea id="nicheInput" rows="2" placeholder="Topik utama + target audiens + sudut pandang..."></textarea>
+                </div>
+                <button type="button" class="btn btn-primary btn-sm" id="saveNicheBtn">Simpan Niche</button>
+              </div>
+
+              <div class="card reveal-on-scroll">
+                <div class="section-header" style="margin-top:0;">
+                  <h2 class="section-title">Pilar Konten & Target (%)</h2>
+                  <span class="section-sub" id="pillarTotalPct">Total: 100%</span>
+                </div>
+                <div id="pillarSettingsContainer"></div>
+                <button type="button" class="btn btn-primary btn-sm" id="savePillarsBtn" style="margin-top:6px;">Simpan Pilar</button>
+              </div>
+            </div>
+
+            <div class="card reveal-on-scroll" style="align-self:start;">
+              <h2 class="section-title" style="margin-bottom:8px;">Bank Link Bio & Hashtag SEO</h2>
+              <label class="form-label" for="bioLinkInput">Link Bio Utama</label>
+              <div class="copy-box">
+                <div class="copy-box-text" id="bioLinkPreview">-</div>
+                <button type="button" class="btn btn-secondary btn-sm" onclick="copyTextValue(state.settings.bioLink, 'Link bio disalin!')">Salin</button>
+              </div>
+              <input type="text" id="bioLinkInput" placeholder="https://lynk.id/akunanda" style="margin-bottom:10px;" />
+
+              <label class="form-label" for="hashtagInput">Bank Hashtag / SEO Keywords</label>
+              <div class="copy-box">
+                <div class="copy-box-text" id="hashtagPreview">-</div>
+                <button type="button" class="btn btn-secondary btn-sm" onclick="copyTextValue(state.settings.hashtags, 'Hashtag disalin!')">Salin</button>
+              </div>
+              <textarea id="hashtagInput" rows="3" placeholder="#edukasi #tipsbelajar ..."></textarea>
+              <button type="button" class="btn btn-primary btn-sm" id="saveBankBtn" style="margin-top:8px;">Simpan Bank Link & Hashtag</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sub-tab Data -->
+        <div id="eval-data" style="display:none;">
+          <div class="data-grid">
+            <div class="card reveal-on-scroll gh-sync-card">
+              <div class="section-header" style="margin-top:0;">
+                <h2 class="section-title">GitHub Cloud Sync (3 Perangkat)</h2>
+                <span class="badge badge-stage" id="ghStatusBadge">Belum Terhubung</span>
+              </div>
+              <p class="section-sub" style="margin-bottom:12px;">
+                Sinkronkan seluruh data HP, Tablet, dan Komputer melalui <strong>Private Repository</strong> GitHub Anda.
+              </p>
+
+              <div class="gh-form-grid">
+                <div class="form-group" style="margin-bottom:0;">
+                  <label class="form-label" for="ghOwnerInput">Username GitHub</label>
+                  <input type="text" id="ghOwnerInput" placeholder="contoh: username-anda" autocomplete="off" />
+                </div>
+                <div class="form-group" style="margin-bottom:0;">
+                  <label class="form-label" for="ghRepoInput">Nama Private Repository</label>
+                  <input type="text" id="ghRepoInput" placeholder="contoh: plannerapp-data" autocomplete="off" />
+                </div>
+                <div class="form-group" style="margin-bottom:0;">
+                  <label class="form-label" for="ghBranchInput">Branch</label>
+                  <input type="text" id="ghBranchInput" placeholder="main" value="main" autocomplete="off" />
+                </div>
+                <div class="form-group" style="margin-bottom:0;">
+                  <label class="form-label" for="ghPathInput">Nama File Data</label>
+                  <input type="text" id="ghPathInput" placeholder="data.json" value="data.json" autocomplete="off" />
+                </div>
+              </div>
+
+              <div class="form-group" style="margin-top:10px;">
+                <label class="form-label" for="ghTokenInput">Fine-grained Personal Access Token (Izin Contents: Read &amp; Write)</label>
+                <div class="pw-wrap">
+                  <input type="password" id="ghTokenInput" placeholder="github_pat_..." autocomplete="off" />
+                  <button type="button" class="btn btn-secondary btn-sm" id="ghToggleTokenBtn">Lihat</button>
+                </div>
+              </div>
+
+              <label class="check-item" style="margin-top:8px;">
+                <input type="checkbox" id="ghAutoSyncToggle" checked />
+                <span><strong>Auto-Sync Otomatis</strong> (Tarik saat dibuka &amp; kirim otomatis setelah edit)</span>
+              </label>
+
+              <div class="gh-actions-row">
+                <button type="button" class="btn btn-primary" id="ghSaveConnectBtn">Simpan &amp; Sinkron</button>
+                <button type="button" class="btn btn-secondary" id="ghPullBtn">Tarik (Pull)</button>
+                <button type="button" class="btn btn-secondary" id="ghPushBtn">Kirim (Push)</button>
+                <button type="button" class="btn btn-danger" id="ghDisconnectBtn">Putuskan</button>
+              </div>
+
+              <div class="gh-status-box" id="ghStatusDetail">
+                Status: Belum dikonfigurasi. Isi Username, Private Repo, dan Fine-grained Token lalu klik <strong>Simpan &amp; Sinkron</strong>.
+              </div>
+              <div class="gh-security-note">
+                Keamanan: Token hanya disimpan secara lokal di browser perangkat ini (<code>localStorage</code>) dan <strong>tidak pernah ikut terkirim</strong> ke dalam file <code>data.json</code>.
+              </div>
+            </div>
+
+            <div class="card reveal-on-scroll">
+              <h2 class="section-title" style="margin-bottom:6px;">Export Backup Data</h2>
+              <p class="section-sub" style="margin-bottom:10px;">Unduh seluruh ide, jadwal, naskah, dan evaluasi dalam format JSON.</p>
+              <button type="button" class="btn btn-primary btn-block" id="exportJsonBtn">Export JSON</button>
+            </div>
+
+            <div class="card reveal-on-scroll">
+              <h2 class="section-title" style="margin-bottom:6px;">Import / Restore Data</h2>
+              <p class="section-sub" style="margin-bottom:10px;">Pulihkan data dari file backup JSON sebelumnya.</p>
+              <label class="btn btn-secondary btn-block" style="cursor:pointer;">
+                Pilih File JSON
+                <input type="file" id="importJsonInput" accept="application/json" style="display:none;" />
+              </label>
+            </div>
+
+            <div class="card reveal-on-scroll">
+              <h2 class="section-title" style="margin-bottom:6px;">Reset ke Data Contoh</h2>
+              <p class="section-sub" style="margin-bottom:10px;">Kembalikan seluruh data ke setelan awal contoh.</p>
+              <button type="button" class="btn btn-danger btn-block" id="resetDemoBtn">Reset Data Contoh</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Adaptive Navigation (Bottom Nav on HP -> Rail on Tablet -> Sidebar on Desktop) -->
+    <nav class="bottom-nav" aria-label="Navigasi Utama">
+      <div class="sidebar-brand">
+        <div class="brand-logo">/p</div>
+        <div class="sidebar-brand-text">
+          <strong><span class="brand-slash">/</span>plannerapp</strong>
+          <span>Content Planner</span>
+        </div>
+      </div>
+
+      <div class="sidebar-cta">
+        <button type="button" class="btn btn-primary btn-block" onclick="openWorkshop(null)">+ Konten Baru</button>
+      </div>
+
+      <div class="nav-items-group">
+        <button type="button" class="nav-btn active" data-tab="today">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5L12 3l9 6.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"></path></svg>
+          <span>Hari Ini</span>
+        </button>
+        <button type="button" class="nav-btn" data-tab="ideas">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"></path><path d="M10 22h4"></path><path d="M12 2a7 7 0 0 0-4 12.7c.7.5 1 1.3 1 2.3h6c0-1 .3-1.8 1-2.3A7 7 0 0 0 12 2z"></path></svg>
+          <span>Ide</span>
+        </button>
+        <button type="button" class="nav-btn" data-tab="calendar">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+          <span>Kalender</span>
+        </button>
+        <button type="button" class="nav-btn" data-tab="evaluate">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
+          <span>Evaluasi</span>
+        </button>
+      </div>
+
+      <div class="sidebar-footer">
+        <div class="sidebar-footer-label">Kompas Niche</div>
+        <div class="sidebar-footer-text" id="sidebarNicheText">Social Media Content Planner</div>
+      </div>
+    </nav>
+  </div>
+
+  <!-- MODAL WORKSHOP PRODUKSI -->
+  <div class="modal-backdrop" id="workshopModal">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h2 id="wsModalTitle">Workshop Produksi</h2>
+        <button type="button" class="icon-btn" id="closeWsBtn" aria-label="Tutup">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="wsId" />
+        <div class="ws-layout">
+          <div class="ws-col-meta">
+            <div class="form-group">
+              <label class="form-label" for="wsTitle">Judul Konten</label>
+              <input type="text" id="wsTitle" placeholder="Judul konten..." />
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label" for="wsDate">Tanggal Tayang</label>
+                <input type="date" id="wsDate" />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="wsTime">Jam Tayang</label>
+                <input type="time" id="wsTime" />
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="wsStage">Status Tahapan</label>
+              <select id="wsStage">
+                <option value="Ide">Ide</option>
+                <option value="Naskah">Naskah</option>
+                <option value="Syuting/Desain">Syuting/Desain</option>
+                <option value="Siap Upload">Siap Upload</option>
+                <option value="Tayang">Tayang</option>
+              </select>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label" for="wsPillar">Pilar Konten</label>
+                <select id="wsPillar"></select>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="wsFormat">Format</label>
+                <select id="wsFormat">
+                  <option value="Reels">Reels</option>
+                  <option value="Carousel">Carousel</option>
+                  <option value="Story">Story</option>
+                  <option value="Feed">Feed</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="wsRef">Link Referensi (opsional)</label>
+              <input type="url" id="wsRef" placeholder="https://..." />
+            </div>
+
+            <div class="form-group">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                <label class="form-label" style="margin-bottom:0;">Checklist Aset Produksi</label>
+                <span class="badge badge-done" id="wsAssetPct">0% selesai</span>
+              </div>
+              <div class="pillar-track" style="margin-bottom:8px;">
+                <div class="pillar-fill" id="wsAssetBar" style="width:0%; background:var(--success);"></div>
+              </div>
+              <div class="checklist">
+                <label class="check-item"><input type="checkbox" id="chkAroll" onchange="updateWsAssetPct()" /> A-roll/Visual Utama</label>
+                <label class="check-item"><input type="checkbox" id="chkBroll" onchange="updateWsAssetPct()" /> B-roll/Pendukung</label>
+                <label class="check-item"><input type="checkbox" id="chkAudio" onchange="updateWsAssetPct()" /> Audio/Musik</label>
+                <label class="check-item"><input type="checkbox" id="chkDesign" onchange="updateWsAssetPct()" /> Desain Slide/Editing</label>
+                <label class="check-item" style="grid-column: span 2;"><input type="checkbox" id="chkFinal" onchange="updateWsAssetPct()" /> Cover/Thumbnail</label>
+              </div>
+            </div>
+          </div>
+
+          <hr class="ws-divider" style="border:none; border-top:1px dashed var(--border); margin:4px 0;" />
+
+          <div class="ws-col-script">
+            <div class="form-group">
+              <label class="form-label" for="wsHook">Hook (3 detik pertama / kalimat cover)</label>
+              <input type="text" id="wsHook" placeholder="Kalimat pembuka penahan scroll..." />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="wsFramework">Kerangka Copywriting</label>
+              <select id="wsFramework">
+                <option value="PAS">PAS (Problem–Agitate–Solution)</option>
+                <option value="AIDA">AIDA (Attention–Interest–Desire–Action)</option>
+                <option value="Kontras Paradoks">Kontras Paradoks</option>
+                <option value="Bebas">Bebas</option>
+              </select>
+            </div>
+            <div class="framework-guide" id="wsFrameworkGuide"></div>
+
+            <div class="form-group">
+              <label class="form-label" for="wsScript">Isi / Naskah</label>
+              <textarea id="wsScript" rows="4" placeholder="Tulis naskah atau poin slide..."></textarea>
+            </div>
+            <div class="form-group">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+                <label class="form-label" for="wsCaption" style="margin-bottom:0;">Caption</label>
+                <button type="button" class="btn btn-secondary btn-sm" id="copyCaptionBtn">Salin Caption + CTA</button>
+              </div>
+              <textarea id="wsCaption" rows="3" placeholder="Tulis caption yang natural dan enak dibaca..."></textarea>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="wsCta">CTA Tunggal (1 Ajakan Jelas)</label>
+              <input type="text" id="wsCta" placeholder="Contoh: Simpan postingan ini atau klik link di bio!" />
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-danger" id="wsDeleteBtn">Hapus</button>
+        <button type="button" class="btn btn-primary" style="flex:1;" id="wsSaveBtn">Simpan Konten</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast">Tersimpan!</div>
+
+  <script>
+    // =========================================================================
+    // CONSTANTS & FRAMEWORK GUIDES
+    // =========================================================================
+    const STORAGE_KEY = 'plannerapp_data_v1';
+    const GH_CONFIG_KEY = 'plannerapp_gh_config_v1';
+    const STAGES = ['Semua', 'Ide', 'Naskah', 'Syuting/Desain', 'Siap Upload', 'Tayang'];
+    const ACTIVE_STAGES = ['Ide', 'Naskah', 'Syuting/Desain', 'Siap Upload', 'Tayang'];
+    const FRAMEWORK_GUIDES = {
+      'PAS': '<strong>PAS:</strong> 1) Sebutkan masalah nyata audiens (Problem) → 2) Tekankan dampaknya kalau dibiarkan (Agitate) → 3) Berikan solusi praktis & konkret (Solution).',
+      'AIDA': '<strong>AIDA:</strong> 1) Tarik perhatian di 3 detik pertama (Attention) → 2) Bangun minat dengan fakta/cerita (Interest) → 3) Tumbuhkan keinginan (Desire) → 4) Arahkan ke 1 CTA (Action).',
+      'Kontras Paradoks': '<strong>Kontras Paradoks:</strong> Mulai dengan anggapan umum yang salah atau mengejutkan, lalu balikkan dengan sudut pandang nyata dari pengalaman Anda.',
+      'Bebas': '<strong>Bebas:</strong> Cocok untuk vlog singkat, day in the life, tren audio, atau storytelling natural tanpa struktur kaku.'
+    };
+
+    // =========================================================================
+    // DEFAULT DEMO DATA
+    // =========================================================================
+    function createDefaultState() {
+      return {
+        updatedAt: 0,
+        theme: 'light',
+        settings: {
+          niche: 'Kehidupan santri modern & persiapan masa depan lulusan MA/SMK di Gunungkidul',
+          bioLink: 'https://lynk.id/madarulquran',
+          hashtags: '#santrimodern #darulquranwonosari #tipsbelajar #smkbisa #gunungkidul #spmb2027',
+          pillars: [
+            { id: 'edukasi', name: 'Edukasi', color: '#2563eb', target: 40 },
+            { id: 'proof', name: 'Social Proof', color: '#059669', target: 25 },
+            { id: 'relatable', name: 'Relatable', color: '#d97706', target: 20 },
+            { id: 'promosi', name: 'Promosi', color: '#dc2626', target: 15 }
+          ]
+        },
+        ideas: [
+          { id: 'i1', title: '3 Kesalahan memilih jurusan SMK yang sering bikin nyesel', refLink: '', pillarId: 'edukasi', format: 'Carousel', status: 'Dipilih' },
+          { id: 'i2', title: 'Suasana subuh di asrama sebelum berangkat sekolah', refLink: '', pillarId: 'relatable', format: 'Reels', status: 'Dipilih' },
+          { id: 'i3', title: 'Cerita alumni diterima kuliah lewat jalur tahfidz', refLink: '', pillarId: 'proof', format: 'Reels', status: 'Backlog' },
+          { id: 'i4', title: 'Bongkar isi tas santri jurusan TKJ vs MA', refLink: '', pillarId: 'relatable', format: 'Reels', status: 'Backlog' },
+          { id: 'i5', title: 'Checklist persiapan orang tua sebelum anak masuk pesantren', refLink: '', pillarId: 'edukasi', format: 'Carousel', status: 'Dipilih' },
+          { id: 'i6', title: 'FAQ paling sering ditanya di DM soal biaya & beasiswa SPMB', refLink: '', pillarId: 'promosi', format: 'Carousel', status: 'Backlog' },
+          { id: 'i7', title: 'Tips murojaah 15 menit tanpa merasa berat di sela tugas', refLink: '', pillarId: 'edukasi', format: 'Story', status: 'Backlog' }
+        ],
+        contents: [
+          {
+            id: 'c1', title: 'Cara bagi waktu hafalan & pelajaran umum', pillarId: 'edukasi', format: 'Carousel', stage: 'Naskah',
+            date: '2026-12-30', time: '17:30', refLink: '', framework: 'PAS',
+            hook: 'Bukan kurang pintar, kamu cuma salah urut prioritas belajar.',
+            script: 'Slide 1: Hook\nSlide 2: Masalah jadwal bentrok\nSlide 3: Metode time-blocking 20 menit\nSlide 4: Contoh jadwal\nSlide 5: CTA Simpan',
+            caption: 'Kunci seimbang antara hafalan dan nilai umum ada di blok waktu harian yang realistis.',
+            cta: 'Simpan postingan ini biar nggak lupa!',
+            assets: { aroll: false, broll: false, audio: false, design: true, final: false },
+            metrics: { reach: 0, saves: 0, shares: 0, clicks: 0 }, reflection: ''
+          },
+          {
+            id: 'c2', title: 'Day in the life santri jurusan RPL di lab', pillarId: 'relatable', format: 'Reels', stage: 'Siap Upload',
+            date: '2026-12-29', time: '18:00', refLink: '', framework: 'Bebas',
+            hook: 'Pagi ngaji, siang ngoding—begini serunya jadi santri teknologi.',
+            script: '0-3s: Buka pintu lab\n3-10s: Coding proyek web\n10-18s: Diskusi tim & istirahat',
+            caption: 'Siapa bilang di pesantren nggak bisa update teknologi? Intip keseharian kelas praktik kami.',
+            cta: 'Komen jurusan impianmu di bawah!',
+            assets: { aroll: true, broll: true, audio: true, design: true, final: true },
+            metrics: { reach: 0, saves: 0, shares: 0, clicks: 0 }, reflection: ''
+          },
+          {
+            id: 'c3', title: 'Kenapa alumni kami cepat beradaptasi di dunia kerja?', pillarId: 'proof', format: 'Reels', stage: 'Syuting/Desain',
+            date: '2027-01-01', time: '16:30', refLink: '', framework: 'Kontras Paradoks',
+            hook: 'Skill teknis bisa dilatih 3 bulan, tapi disiplin dibangun tiap hari.',
+            script: '0-3s: Hook wawancara alumni\n4-15s: Cerita kebiasaan disiplin pesantren\n16-25s: Dampak saat magang & kerja',
+            caption: 'Bukan sekadar teori di kelas, kebiasaan baik setiap hari yang jadi pembeda saat lulus.',
+            cta: 'Bagikan ke teman yang sedang cari sekolah lanjutan!',
+            assets: { aroll: true, broll: true, audio: false, design: false, final: false },
+            metrics: { reach: 0, saves: 0, shares: 0, clicks: 0 }, reflection: ''
+          },
+          {
+            id: 'c4', title: 'Alur Pendaftaran SPMB Gelombang 1 dalam 60 Detik', pillarId: 'promosi', format: 'Carousel', stage: 'Siap Upload',
+            date: '2027-01-02', time: '12:00', refLink: '', framework: 'AIDA',
+            hook: 'Mau daftar tapi bingung mulai dari mana? Cukup 4 langkah ini.',
+            script: 'Slide 1: Hook\nSlide 2: Syarat berkas\nSlide 3: Cara daftar online\nSlide 4: Jadwal observasi\nSlide 5: CTA Link Bio',
+            caption: 'Pendaftaran gelombang 1 sudah dibuka. Semua proses bisa dimulai dari rumah dengan mudah.',
+            cta: 'Klik link di bio untuk brosur lengkap & pendaftaran.',
+            assets: { aroll: true, broll: false, audio: false, design: true, final: true },
+            metrics: { reach: 0, saves: 0, shares: 0, clicks: 0 }, reflection: ''
+          },
+          {
+            id: 'c5', title: '5 Kebiasaan pagi yang bikin otak siap menerima pelajaran', pillarId: 'edukasi', format: 'Carousel', stage: 'Ide',
+            date: '2027-01-04', time: '07:00', refLink: '', framework: 'PAS',
+            hook: 'Baru jam 9 pagi tapi udah ngantuk di kelas? Cek 5 kebiasaan ini.',
+            script: 'Draft poin: minum air, hindari HP 30 menit pertama, sarapan ringan, review catatan singkat, jalan kaki.',
+            caption: 'Energi belajar dimulai jauh sebelum bel masuk berbunyi.',
+            cta: 'Simpan buat pengingat besok pagi!',
+            assets: { aroll: false, broll: false, audio: false, design: false, final: false },
+            metrics: { reach: 0, saves: 0, shares: 0, clicks: 0 }, reflection: ''
+          },
+          {
+            id: 'c6', title: 'POV: Waktu istirahat 15 menit tapi antrean kantin panjang', pillarId: 'relatable', format: 'Reels', stage: 'Naskah',
+            date: '2027-01-05', time: '17:00', refLink: '', framework: 'Bebas',
+            hook: 'Detik-detik paling menegangkan anak sekolah setiap jam 10 pagi.',
+            script: 'Shot lari kecil ke kantin + teks komedi ringan + audio tren.',
+            caption: 'Tim bawa bekal atau tim pejuang kantin nih?',
+            cta: 'Tag teman sebangku yang selalu ngajak ke kantin!',
+            assets: { aroll: false, broll: true, audio: true, design: false, final: false },
+            metrics: { reach: 0, saves: 0, shares: 0, clicks: 0 }, reflection: ''
+          },
+          {
+            id: 'c7', title: '3 Alasan orang tua tenang melepas anak mondok di era digital', pillarId: 'edukasi', format: 'Carousel', stage: 'Tayang',
+            date: '2026-12-22', time: '19:00', refLink: '', framework: 'PAS',
+            hook: 'Takut anak kudet kalau mondok? Justru sebaliknya kalau lingkungannya tepat.',
+            script: 'Slide 1-6 membahas keseimbangan adab, teknologi, dan pendampingan.',
+            caption: 'Teknologi tidak perlu dimusuhi, cukup diarahkan di lingkungan yang sehat.',
+            cta: 'Simpan & kirim ke pasangan untuk bahan diskusi.',
+            assets: { aroll: true, broll: true, audio: true, design: true, final: true },
+            metrics: { reach: 4820, saves: 312, shares: 145, clicks: 38 },
+            reflection: 'Hook kontras sangat kuat untuk segmen orang tua. Rasio saves tinggi!'
+          },
+          {
+            id: 'c8', title: 'Ekskul Desain Grafis: Dari nol sampai bikin poster event', pillarId: 'proof', format: 'Reels', stage: 'Tayang',
+            date: '2026-12-25', time: '17:00', refLink: '', framework: 'AIDA',
+            hook: 'Lihat perubahan karya santri kelas 10 dalam 1 semester.',
+            script: 'Before-after desain poster + proses di depan laptop.',
+            caption: 'Bakat itu bonus, latihan terarah setiap pekan yang bikin hasilnya nyata.',
+            cta: 'Komentar "MAU" kalau pengin tutorial desain berikutnya!',
+            assets: { aroll: true, broll: true, audio: true, design: true, final: true },
+            metrics: { reach: 6390, saves: 228, shares: 194, clicks: 27 },
+            reflection: 'Format before-after di 3 detik pertama menahan retensi penonton sangat baik.'
+          },
+          {
+            id: 'c9', title: 'Info Beasiswa Tahfidz & Prestasi Tahun Ajaran Baru', pillarId: 'promosi', format: 'Feed', stage: 'Tayang',
+            date: '2026-12-27', time: '12:30', refLink: '', framework: 'AIDA',
+            hook: 'Punya hafalan Al-Qur\'an atau prestasi lomba? Ini jalur apresiasi buat kamu.',
+            script: 'Rincian kategori beasiswa dan cara klaim saat pendaftaran.',
+            caption: 'Kami mengapresiasi setiap usaha dan prestasi calon peserta didik baru.',
+            cta: 'Klik link di bio untuk tanya admin langsung via WhatsApp.',
+            assets: { aroll: true, broll: false, audio: false, design: true, final: true },
+            metrics: { reach: 2950, saves: 164, shares: 88, clicks: 64 },
+            reflection: 'Reach sedang tapi rasio klik link bio tertinggi bulan ini.'
+          }
+        ]
+      };
+    }
+
+    // =========================================================================
+    // STATE MANAGEMENT & UI FILTERS
+    // =========================================================================
+    let state = loadState();
+    let currentTab = 'today';
+    let ideaFilterStatus = 'Semua';
+    let ideaFilterPillar = 'Semua';
+    let calendarMode = 'batching'; // 'batching' | 'schedule'
+    let calendarStageFilter = 'Semua';
+    let evalSubTab = 'insights'; // 'insights' | 'fondasi' | 'data'
+    let scrollObserver = null;
+    let toastTimer = null;
+    let deleteConfirmPending = false;
+    let resetConfirmPending = false;
+    let ghDisconnectConfirmPending = false;
+    let ghSyncInProgress = false;
+    let ghAutoPushTimer = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return createDefaultState();
+        const parsed = JSON.parse(raw);
+        if (!parsed || !parsed.settings || !Array.isArray(parsed.contents) || !Array.isArray(parsed.ideas)) {
+          return createDefaultState();
+        }
+        if (typeof parsed.updatedAt !== 'number') {
+          parsed.updatedAt = 0;
+        }
+        return parsed;
+      } catch (err) {
+        console.error('Gagal memuat state dari localStorage:', err);
+        return createDefaultState();
+      }
+    }
+
+    function saveState(fromRemote = false) {
+      try {
+        if (!fromRemote) {
+          state.updatedAt = Date.now();
+        }
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        if (!fromRemote) {
+          scheduleAutoPush();
+        }
+      } catch (err) {
+        console.error('Gagal menyimpan state:', err);
+        showToast('Gagal menyimpan ke penyimpanan lokal');
+      }
+    }
+
+    // =========================================================================
+    // GITHUB CLOUD SYNC (PRIVATE REPOSITORY VIA CONTENTS API)
+    // =========================================================================
+    function loadGhConfig() {
+      try {
+        const raw = localStorage.getItem(GH_CONFIG_KEY);
+        if (!raw) {
+          return { owner: '', repo: '', branch: 'main', path: 'data.json', token: '', autoSync: true, lastSha: '', lastSyncedAt: '' };
+        }
+        const parsed = JSON.parse(raw);
+        return {
+          owner: (parsed.owner || '').trim(),
+          repo: (parsed.repo || '').trim(),
+          branch: (parsed.branch || 'main').trim() || 'main',
+          path: (parsed.path || 'data.json').trim() || 'data.json',
+          token: (parsed.token || '').trim(),
+          autoSync: parsed.autoSync !== false,
+          lastSha: parsed.lastSha || '',
+          lastSyncedAt: parsed.lastSyncedAt || ''
+        };
+      } catch (err) {
+        return { owner: '', repo: '', branch: 'main', path: 'data.json', token: '', autoSync: true, lastSha: '', lastSyncedAt: '' };
+      }
+    }
+
+    function saveGhConfig(cfg) {
+      try {
+        localStorage.setItem(GH_CONFIG_KEY, JSON.stringify(cfg));
+      } catch (err) {
+        console.error('Gagal menyimpan konfigurasi GitHub Sync:', err);
+      }
+    }
+
+    function isGhConfigured(cfg) {
+      const c = cfg || loadGhConfig();
+      return Boolean(c.owner && c.repo && c.token);
+    }
+
+    // Konversi UTF-8 aman (mendukung emoji & karakter khusus) ke/dari Base64
+    function utf8ToBase64(str) {
+      const bytes = new TextEncoder().encode(str);
+      let binary = '';
+      const chunkSize = 0x8000;
+      for (let i = 0; i < bytes.length; i += chunkSize) {
+        binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunkSize));
+      }
+      return btoa(binary);
+    }
+
+    function base64ToUtf8(b64) {
+      const clean = String(b64 || '').replace(/\s/g, '');
+      const binary = atob(clean);
+      const bytes = new Uint8Array(binary.length);
+      for (let i = 0; i < binary.length; i++) {
+        bytes[i] = binary.charCodeAt(i);
+      }
+      return new TextDecoder().decode(bytes);
+    }
+
+    function formatSyncClock(isoStr) {
+      if (!isoStr) return '-';
+      const d = new Date(isoStr);
+      if (Number.isNaN(d.getTime())) return '-';
+      return d.toLocaleString('id-ID', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
+    }
+
+    function setSyncUiStatus(status, labelText, detailText) {
+      const btn = document.getElementById('headerSyncBtn');
+      const label = document.getElementById('headerSyncLabel');
+      const badge = document.getElementById('ghStatusBadge');
+      const detail = document.getElementById('ghStatusDetail');
+
+      if (btn) btn.dataset.status = status;
+      if (label && labelText) label.textContent = labelText;
+
+      if (badge) {
+        badge.className = 'badge ' + (
+          status === 'synced' ? 'badge-done' :
+          status === 'error' ? 'badge-warn' :
+          status === 'offline' ? 'badge-warn' : 'badge-stage'
+        );
+        const badgeLabels = {
+          unconfigured: 'Belum Terhubung',
+          syncing: 'Menyinkronkan...',
+          synced: 'Tersinkron',
+          error: 'Gagal Sync',
+          offline: 'Mode Offline'
+        };
+        badge.textContent = badgeLabels[status] || 'GitHub Sync';
+      }
+
+      if (detail && detailText) {
+        detail.innerHTML = detailText;
+      }
+    }
+
+    function ghApiUrl(cfg, includeRef) {
+      const cleanPath = cfg.path.replace(/^\/+/, '');
+      const encodedPath = cleanPath.split('/').map(encodeURIComponent).join('/');
+      const base = `https://api.github.com/repos/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}/contents/${encodedPath}`;
+      return includeRef ? `${base}?ref=${encodeURIComponent(cfg.branch)}` : base;
+    }
+
+    function ghHeaders(cfg) {
+      return {
+        'Authorization': `Bearer ${cfg.token}`,
+        'Accept': 'application/vnd.github+json',
+        'X-GitHub-Api-Version': '2022-11-28',
+        'Content-Type': 'application/json'
+      };
+    }
+
+    async function ghFetchRemoteFile(cfg) {
+      const res = await fetch(ghApiUrl(cfg, true), {
+        method: 'GET',
+        headers: ghHeaders(cfg),
+        cache: 'no-store'
+      });
+      if (res.status === 404) {
+        return { exists: false, sha: '', data: null };
+      }
+      if (!res.ok) {
+        const errBody = await res.json().catch(() => ({}));
+        throw new Error(errBody.message || `HTTP ${res.status}`);
+      }
+      const json = await res.json();
+      const decoded = base64ToUtf8(json.content || '');
+      const parsed = JSON.parse(decoded);
+      if (!parsed || !parsed.settings || !Array.isArray(parsed.contents) || !Array.isArray(parsed.ideas)) {
+        throw new Error('Isi data.json di GitHub bukan format /plannerapp yang valid');
+      }
+      return { exists: true, sha: json.sha || '', data: parsed };
+    }
+
+    async function ghPushRemoteFile(cfg, knownSha, allowRetry = true) {
+      let shaToUse = knownSha;
+      if (!shaToUse) {
+        const existing = await ghFetchRemoteFile(cfg).catch(err => {
+          if (String(err.message).includes('404')) return { exists: false, sha: '' };
+          throw err;
+        });
+        if (existing && existing.exists) shaToUse = existing.sha;
+      }
+
+      const payloadObj = {
+        ...state,
+        updatedAt: state.updatedAt || Date.now()
+      };
+      const bodyObj = {
+        message: `sync(/plannerapp): ${new Date().toISOString()}`,
+        content: utf8ToBase64(JSON.stringify(payloadObj, null, 2)),
+        branch: cfg.branch
+      };
+      if (shaToUse) bodyObj.sha = shaToUse;
+
+      const res = await fetch(ghApiUrl(cfg, false), {
+        method: 'PUT',
+        headers: ghHeaders(cfg),
+        body: JSON.stringify(bodyObj)
+      });
+
+      // Jika terjadi bentrok versi (409), ambil SHA terbaru sekali lalu coba push ulang
+      if (res.status === 409 && allowRetry) {
+        const fresh = await ghFetchRemoteFile(cfg);
+        return ghPushRemoteFile(cfg, fresh.sha, false);
+      }
+
+      if (!res.ok) {
+        const errBody = await res.json().catch(() => ({}));
+        throw new Error(errBody.message || `HTTP ${res.status}`);
+      }
+
+      const json = await res.json();
+      return json.content?.sha || '';
+    }
+
+    async function syncWithGitHub(mode = 'smart', silent = false) {
+      const cfg = loadGhConfig();
+      if (!isGhConfigured(cfg)) {
+        setSyncUiStatus('unconfigured', 'GitHub Sync', 'Status: Belum dikonfigurasi. Isi Username, Private Repo, dan Fine-grained Token lalu klik <strong>Simpan &amp; Sinkron</strong>.');
+        if (!silent) showToast('Atur GitHub Sync dulu di Evaluasi → Data');
+        return false;
+      }
+
+      if (!navigator.onLine) {
+        setSyncUiStatus('offline', 'Offline', 'Status: <strong>Mode Offline</strong>. Perubahan tetap tersimpan di perangkat dan akan tersinkron saat internet kembali aktif.');
+        if (!silent) showToast('Sedang offline — data tersimpan lokal');
+        return false;
+      }
+
+      if (ghSyncInProgress) return false;
+      ghSyncInProgress = true;
+      setSyncUiStatus('syncing', 'Syncing...', 'Status: Sedang menghubungi GitHub API...');
+
+      try {
+        if (mode === 'pull') {
+          const remote = await ghFetchRemoteFile(cfg);
+          if (!remote.exists) {
+            throw new Error(`File ${cfg.path} belum ada di repository ${cfg.owner}/${cfg.repo}`);
+          }
+          state = remote.data;
+          if (typeof state.updatedAt !== 'number') state.updatedAt = Date.now();
+          saveState(true);
+          applyTheme(state.theme);
+          renderAll();
+          cfg.lastSha = remote.sha;
+          cfg.lastSyncedAt = new Date().toISOString();
+          saveGhConfig(cfg);
+          setSyncUiStatus('synced', 'Tersinkron', `Terhubung ke <strong>${escapeHtml(cfg.owner)}/${escapeHtml(cfg.repo)}</strong> (${escapeHtml(cfg.path)}).<br>Terakhir ditarik: ${formatSyncClock(cfg.lastSyncedAt)}`);
+          if (!silent) showToast('Data terbaru berhasil ditarik dari GitHub!');
+          return true;
+        }
+
+        if (mode === 'push') {
+          if (!state.updatedAt) state.updatedAt = Date.now();
+          const newSha = await ghPushRemoteFile(cfg, cfg.lastSha);
+          cfg.lastSha = newSha;
+          cfg.lastSyncedAt = new Date().toISOString();
+          saveGhConfig(cfg);
+          setSyncUiStatus('synced', 'Tersinkron', `Terhubung ke <strong>${escapeHtml(cfg.owner)}/${escapeHtml(cfg.repo)}</strong> (${escapeHtml(cfg.path)}).<br>Terakhir dikirim: ${formatSyncClock(cfg.lastSyncedAt)}`);
+          if (!silent) showToast('Data berhasil dikirim ke GitHub!');
+          return true;
+        }
+
+        // Mode SMART: bandingkan timestamp lokal vs GitHub agar tidak saling menimpa
+        const remote = await ghFetchRemoteFile(cfg);
+        if (!remote.exists) {
+          state.updatedAt = state.updatedAt || Date.now();
+          saveState(true);
+          const newSha = await ghPushRemoteFile(cfg, '');
+          cfg.lastSha = newSha;
+          cfg.lastSyncedAt = new Date().toISOString();
+          saveGhConfig(cfg);
+          setSyncUiStatus('synced', 'Tersinkron', `File <strong>${escapeHtml(cfg.path)}</strong> baru dibuat di <strong>${escapeHtml(cfg.owner)}/${escapeHtml(cfg.repo)}</strong>.<br>Sinkron: ${formatSyncClock(cfg.lastSyncedAt)}`);
+          if (!silent) showToast('Terhubung! File data.json dibuat di GitHub');
+          return true;
+        }
+
+        const remoteTs = Number(remote.data.updatedAt || 0);
+        const localTs = Number(state.updatedAt || 0);
+
+        if (remoteTs > localTs) {
+          state = remote.data;
+          saveState(true);
+          applyTheme(state.theme);
+          renderAll();
+          cfg.lastSha = remote.sha;
+          cfg.lastSyncedAt = new Date().toISOString();
+          saveGhConfig(cfg);
+          setSyncUiStatus('synced', 'Tersinkron', `Data terbaru ditarik dari <strong>${escapeHtml(cfg.owner)}/${escapeHtml(cfg.repo)}</strong>.<br>Terakhir sinkron: ${formatSyncClock(cfg.lastSyncedAt)}`);
+          if (!silent) showToast('Data terbaru dari perangkat lain berhasil dimuat!');
+        } else if (localTs > remoteTs) {
+          const newSha = await ghPushRemoteFile(cfg, remote.sha);
+          cfg.lastSha = newSha;
+          cfg.lastSyncedAt = new Date().toISOString();
+          saveGhConfig(cfg);
+          setSyncUiStatus('synced', 'Tersinkron', `Perubahan lokal dikirim ke <strong>${escapeHtml(cfg.owner)}/${escapeHtml(cfg.repo)}</strong>.<br>Terakhir sinkron: ${formatSyncClock(cfg.lastSyncedAt)}`);
+          if (!silent) showToast('Perubahan lokal berhasil disinkronkan ke GitHub!');
+        } else {
+          cfg.lastSha = remote.sha;
+          cfg.lastSyncedAt = new Date().toISOString();
+          saveGhConfig(cfg);
+          setSyncUiStatus('synced', 'Tersinkron', `Data sudah paling mutakhir dengan <strong>${escapeHtml(cfg.owner)}/${escapeHtml(cfg.repo)}</strong>.<br>Dicek: ${formatSyncClock(cfg.lastSyncedAt)}`);
+          if (!silent) showToast('Data sudah sinkron!');
+        }
+        return true;
+      } catch (err) {
+        console.error('GitHub Sync error:', err);
+        setSyncUiStatus('error', 'Sync Gagal', `<strong>Gagal sinkron:</strong> ${escapeHtml(err.message)}<br>Pastikan nama repo benar &amp; Fine-grained Token punya izin <em>Contents: Read and write</em>.`);
+        if (!silent) showToast('Gagal sync GitHub: ' + err.message);
+        return false;
+      } finally {
+        ghSyncInProgress = false;
+      }
+    }
+
+    function scheduleAutoPush() {
+      const cfg = loadGhConfig();
+      if (!isGhConfigured(cfg) || !cfg.autoSync) return;
+      if (!navigator.onLine) {
+        setSyncUiStatus('offline', 'Offline', 'Status: <strong>Mode Offline</strong>. Perubahan disimpan lokal dan akan otomatis terkirim saat online.');
+        return;
+      }
+      clearTimeout(ghAutoPushTimer);
+      ghAutoPushTimer = setTimeout(() => {
+        syncWithGitHub('push', true);
+      }, 1500);
+    }
+
+    function renderGhConfigForm() {
+      const cfg = loadGhConfig();
+      const ownerEl = document.getElementById('ghOwnerInput');
+      if (!ownerEl) return;
+      ownerEl.value = cfg.owner;
+      document.getElementById('ghRepoInput').value = cfg.repo;
+      document.getElementById('ghBranchInput').value = cfg.branch || 'main';
+      document.getElementById('ghPathInput').value = cfg.path || 'data.json';
+      document.getElementById('ghTokenInput').value = cfg.token;
+      document.getElementById('ghAutoSyncToggle').checked = cfg.autoSync;
+
+      if (isGhConfigured(cfg)) {
+        const lastTxt = cfg.lastSyncedAt ? `Terakhir sinkron: ${formatSyncClock(cfg.lastSyncedAt)}` : 'Siap menyinkronkan.';
+        setSyncUiStatus(navigator.onLine ? 'synced' : 'offline', navigator.onLine ? 'Tersinkron' : 'Offline',
+          `Terhubung ke <strong>${escapeHtml(cfg.owner)}/${escapeHtml(cfg.repo)}</strong> (${escapeHtml(cfg.path)}).<br>${lastTxt}`);
+      } else {
+        setSyncUiStatus('unconfigured', 'GitHub Sync',
+          'Status: Belum dikonfigurasi. Isi Username, Private Repo, dan Fine-grained Token lalu klik <strong>Simpan &amp; Sinkron</strong>.');
+      }
+    }
+
+    function initGitHubSyncOnLoad() {
+      renderGhConfigForm();
+      const cfg = loadGhConfig();
+      if (isGhConfigured(cfg) && cfg.autoSync) {
+        syncWithGitHub('smart', true);
+      }
+    }
+
+    // =========================================================================
+    // HELPERS
+    // =========================================================================
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function generateId(prefix) {
+      return prefix + '_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+    }
+
+    function getPillar(pillarId) {
+      return state.settings.pillars.find(p => p.id === pillarId) || {
+        id: 'other', name: 'Umum', color: '#64748b', target: 0
+      };
+    }
+
+    function hexToSoftBg(hex) {
+      const clean = (hex || '#2563eb').replace('#', '');
+      if (clean.length !== 6) return 'rgba(37, 99, 235, 0.14)';
+      const r = parseInt(clean.slice(0, 2), 16);
+      const g = parseInt(clean.slice(2, 4), 16);
+      const b = parseInt(clean.slice(4, 6), 16);
+      return `rgba(${r}, ${g}, ${b}, 0.14)`;
+    }
+
+    function getAssetProgress(assets) {
+      const a = assets || {};
+      const keys = ['aroll', 'broll', 'audio', 'design', 'final'];
+      const done = keys.filter(k => Boolean(a[k])).length;
+      return { done, total: 5, pct: Math.round((done / 5) * 100) };
+    }
+
+    function formatDateIndo(dateStr) {
+      if (!dateStr) return { day: '--', mon: 'TBD', full: 'Belum dijadwalkan' };
+      const parts = dateStr.split('-');
+      if (parts.length !== 3) return { day: '--', mon: 'TBD', full: dateStr };
+      const d = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+      const months = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+      const days = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+      return {
+        day: String(d.getDate()).padStart(2, '0'),
+        mon: months[d.getMonth()],
+        full: `${days[d.getDay()]}, ${d.getDate()} ${months[d.getMonth()]} ${d.getFullYear()}`
+      };
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+    }
+
+    function copyTextValue(text, successMsg) {
+      const val = String(text || '').trim();
+      if (!val) {
+        showToast('Tidak ada teks untuk disalin');
+        return;
+      }
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = val;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        ta.style.left = '-9999px';
+        document.body.appendChild(ta);
+        ta.select();
+        ta.setSelectionRange(0, val.length);
+        const ok = document.execCommand('copy');
+        document.body.removeChild(ta);
+        if (ok) {
+          showToast(successMsg || 'Berhasil disalin!');
+        } else {
+          showToast('Gagal menyalin teks');
+        }
+      } catch (err) {
+        showToast('Gagal menyalin teks');
+      }
+    }
+
+    // =========================================================================
+    // SCROLL FADE-IN & FADE-OUT ANIMATION (INTERSECTION OBSERVER)
+    // =========================================================================
+    function initScrollReveal() {
+      if (scrollObserver) {
+        scrollObserver.disconnect();
+      }
+      const activePanel = document.querySelector('.tab-panel.active');
+      if (!activePanel) return;
+
+      const elements = activePanel.querySelectorAll('.reveal-on-scroll');
+      if (!('IntersectionObserver' in window)) {
+        elements.forEach(el => el.classList.add('is-visible'));
+        return;
+      }
+
+      scrollObserver = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-visible');
+          } else {
+            entry.target.classList.remove('is-visible');
+          }
+        });
+      }, {
+        root: null,
+        rootMargin: '0px 0px -16px 0px',
+        threshold: 0.05
+      });
+
+      elements.forEach(el => {
+        scrollObserver.observe(el);
+      });
+    }
+
+    // =========================================================================
+    // THEME HANDLING
+    // =========================================================================
+    function applyTheme(theme) {
+      const t = theme === 'dark' ? 'dark' : 'light';
+      document.documentElement.setAttribute('data-theme', t);
+      state.theme = t;
+      const icon = document.getElementById('themeIcon');
+      if (t === 'dark') {
+        icon.innerHTML = '<circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>';
+      } else {
+        icon.innerHTML = '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>';
+      }
+    }
+
+    // =========================================================================
+    // NAVIGATION & SUB-TABS
+    // =========================================================================
+    function switchTab(tabName, subOption) {
+      currentTab = tabName;
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      const target = document.getElementById('tab-' + tabName);
+      if (target) target.classList.add('active');
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.tab === tabName);
+      });
+
+      const tabTitles = {
+        today: 'Hari Ini',
+        ideas: 'Bank Ide',
+        calendar: 'Kalender & Pipeline',
+        evaluate: 'Evaluasi & Fondasi'
+      };
+      const deskTitleEl = document.getElementById('headerDesktopTitle');
+      if (deskTitleEl) deskTitleEl.textContent = tabTitles[tabName] || '/plannerapp';
+
+      if (tabName === 'calendar' && subOption) {
+        setCalendarMode(subOption, true);
+      }
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      requestAnimationFrame(() => initScrollReveal());
+    }
+
+    function setCalendarMode(mode, skipScrollReset) {
+      calendarMode = mode;
+      document.getElementById('calModeBatchBtn').classList.toggle('active', mode === 'batching');
+      document.getElementById('calModeSchedBtn').classList.toggle('active', mode === 'schedule');
+      document.getElementById('batchStageChips').style.display = mode === 'batching' ? 'flex' : 'none';
+      const calEl = document.getElementById('calendarListContainer');
+      if (calEl) calEl.dataset.mode = mode;
+      renderCalendar();
+      if (!skipScrollReset) {
+        requestAnimationFrame(() => initScrollReveal());
+      }
+    }
+
+    function setEvalSubTab(sub) {
+      evalSubTab = sub;
+      document.getElementById('evalSubInsightsBtn').classList.toggle('active', sub === 'insights');
+      document.getElementById('evalSubFondasiBtn').classList.toggle('active', sub === 'fondasi');
+      document.getElementById('evalSubDataBtn').classList.toggle('active', sub === 'data');
+
+      document.getElementById('eval-insights').style.display = sub === 'insights' ? 'block' : 'none';
+      document.getElementById('eval-fondasi').style.display = sub === 'fondasi' ? 'block' : 'none';
+      document.getElementById('eval-data').style.display = sub === 'data' ? 'block' : 'none';
+      requestAnimationFrame(() => initScrollReveal());
+    }
+
+    // =========================================================================
+    // RENDER FUNCTIONS
+    // =========================================================================
+    function populatePillarSelects() {
+      const optionsHtml = state.settings.pillars.map(p =>
+        `<option value="${escapeHtml(p.id)}">${escapeHtml(p.name)}</option>`
+      ).join('');
+      const ideaSel = document.getElementById('ideaPillar');
+      const wsSel = document.getElementById('wsPillar');
+      const prevIdea = ideaSel.value;
+      const prevWs = wsSel.value;
+      ideaSel.innerHTML = optionsHtml;
+      wsSel.innerHTML = optionsHtml;
+      if (prevIdea && state.settings.pillars.some(p => p.id === prevIdea)) ideaSel.value = prevIdea;
+      if (prevWs && state.settings.pillars.some(p => p.id === prevWs)) wsSel.value = prevWs;
+    }
+
+    function renderToday() {
+      const now = new Date();
+      const todayIso = now.toISOString().slice(0, 10);
+      const dateFormatted = formatDateIndo(todayIso).full;
+      document.getElementById('todayDateText').textContent = dateFormatted;
+
+      // Hitung statistik
+      const weekEnd = new Date(now);
+      weekEnd.setDate(now.getDate() + 7);
+      const weekCount = state.contents.filter(c => {
+        if (!c.date || c.stage === 'Tayang') return false;
+        const d = new Date(c.date + 'T00:00:00');
+        return d >= new Date(todayIso + 'T00:00:00') && d <= weekEnd;
+      }).length;
+      const readyCount = state.contents.filter(c => c.stage === 'Siap Upload').length;
+
+      document.getElementById('statWeekSchedule').textContent = weekCount;
+      document.getElementById('statReadyUpload').textContent = readyCount;
+      document.getElementById('statTotalIdeas').textContent = state.ideas.length;
+
+      // Fokus Eksekusi Hari Ini (konten aktif yang sedang dikerjakan)
+      const activeItems = state.contents
+        .filter(c => c.stage === 'Siap Upload' || c.stage === 'Syuting/Desain' || c.stage === 'Naskah')
+        .sort((a, b) => (a.date || '9999').localeCompare(b.date || '9999'))
+        .slice(0, 4);
+
+      const focusEl = document.getElementById('todayFocusList');
+      if (!activeItems.length) {
+        focusEl.innerHTML = `<div class="empty-state reveal-on-scroll">Semua tugas produksi beres! Ambil ide baru dari Bank Ide atau buat konten baru.</div>`;
+      } else {
+        focusEl.innerHTML = activeItems.map(c => {
+          const p = getPillar(c.pillarId);
+          const prog = getAssetProgress(c.assets);
+          const stageBadge = c.stage === 'Siap Upload' ? 'badge-done' : 'badge-stage';
+          return `
+            <div class="item-card reveal-on-scroll">
+              <div class="item-top">
+                <div class="item-badges">
+                  <span class="badge" style="background:${hexToSoftBg(p.color)}; color:${p.color}">${escapeHtml(p.name)}</span>
+                  <span class="badge badge-format">${escapeHtml(c.format)}</span>
+                  <span class="badge ${stageBadge}">${escapeHtml(c.stage)}</span>
+                </div>
+              </div>
+              <div class="item-title">${escapeHtml(c.title)}</div>
+              ${c.hook ? `<div class="item-hook">"${escapeHtml(c.hook)}"</div>` : ''}
+              <div class="item-footer">
+                <span>Aset ${prog.done}/5 <span class="mini-progress"><span class="mini-progress-fill" style="width:${prog.pct}%"></span></span></span>
+                <button type="button" class="btn btn-secondary btn-sm" onclick="openWorkshop('${c.id}')">Buka Workshop</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // Proporsi Pilar Konten
+      const total = state.contents.length || 1;
+      let promoWarningHtml = '';
+      const barsHtml = state.settings.pillars.map(p => {
+        const count = state.contents.filter(c => c.pillarId === p.id).length;
+        const pct = Math.round((count / total) * 100);
+        if ((p.id === 'promosi' || p.name.toLowerCase().includes('promosi')) && pct > p.target) {
+          promoWarningHtml = `<div class="warning-banner">Peringatan: Proporsi ${escapeHtml(p.name)} (${pct}%) melebihi target (${p.target}%). Seimbangkan dengan konten Edukasi atau Relatable.</div>`;
+        }
+        return `
+          <div class="pillar-bar-item">
+            <div class="pillar-bar-meta">
+              <span><span class="pillar-dot" style="background:${p.color}"></span><strong>${escapeHtml(p.name)}</strong></span>
+              <span><strong>${pct}%</strong> <span style="color:var(--text-muted)">/ target ${p.target}% (${count})</span></span>
+            </div>
+            <div class="pillar-track"><div class="pillar-fill" style="width:${Math.min(pct, 100)}%; background:${p.color}"></div></div>
+          </div>
+        `;
+      }).join('');
+      document.getElementById('pillarProportionCard').innerHTML = barsHtml + promoWarningHtml;
+
+      // Jadwal Tayang Terdekat
+      const upcoming = state.contents
+        .filter(c => c.stage !== 'Tayang' && c.date)
+        .sort((a, b) => (a.date + (a.time || '')).localeCompare(b.date + (b.time || '')))
+        .slice(0, 4);
+
+      const upEl = document.getElementById('todayUpcomingList');
+      if (!upcoming.length) {
+        upEl.innerHTML = `<div class="empty-state reveal-on-scroll">Belum ada konten terjadwal dalam waktu dekat.</div>`;
+      } else {
+        upEl.innerHTML = upcoming.map(c => {
+          const d = formatDateIndo(c.date);
+          const p = getPillar(c.pillarId);
+          return `
+            <div class="item-card reveal-on-scroll" style="cursor:pointer;" onclick="openWorkshop('${c.id}')">
+              <div class="cal-row">
+                <div class="date-badge">
+                  <span class="day">${d.day}</span>
+                  <span class="mon">${d.mon}</span>
+                </div>
+                <div style="flex:1; min-width:0;">
+                  <div class="item-badges" style="margin-bottom:4px;">
+                    <span class="badge" style="background:${hexToSoftBg(p.color)}; color:${p.color}">${escapeHtml(p.name)}</span>
+                    <span class="badge badge-format">${escapeHtml(c.format)}</span>
+                    ${c.time ? `<span class="badge badge-warn">${escapeHtml(c.time)}</span>` : ''}
+                  </div>
+                  <div class="item-title" style="margin-bottom:2px;">${escapeHtml(c.title)}</div>
+                  <div style="font-size:11.5px; color:var(--text-muted);">Tahap: ${escapeHtml(c.stage)}</div>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+    }
+
+    function renderIdeas() {
+      // Status Chips
+      document.querySelectorAll('#ideaStatusChips .chip').forEach(ch => {
+        ch.classList.toggle('active', ch.dataset.status === ideaFilterStatus);
+      });
+
+      // Pillar Chips
+      const pillarChipsHtml = [
+        `<button type="button" class="chip ${ideaFilterPillar === 'Semua' ? 'active' : ''}" onclick="setIdeaPillarFilter('Semua')">Semua Pilar</button>`,
+        ...state.settings.pillars.map(p =>
+          `<button type="button" class="chip ${ideaFilterPillar === p.id ? 'active' : ''}" onclick="setIdeaPillarFilter('${p.id}')">${escapeHtml(p.name)}</button>`
+        )
+      ].join('');
+      document.getElementById('ideaPillarChips').innerHTML = pillarChipsHtml;
+
+      const filtered = state.ideas.filter(i => {
+        const matchStatus = ideaFilterStatus === 'Semua' || i.status === ideaFilterStatus;
+        const matchPillar = ideaFilterPillar === 'Semua' || i.pillarId === ideaFilterPillar;
+        return matchStatus && matchPillar;
+      });
+
+      document.getElementById('ideaCountLabel').textContent = `${filtered.length} ide`;
+      const container = document.getElementById('ideaListContainer');
+
+      if (!filtered.length) {
+        container.innerHTML = `<div class="empty-state reveal-on-scroll">Belum ada ide di filter ini. Catat gagasan pertamamu di atas!</div>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map(i => {
+        const p = getPillar(i.pillarId);
+        const statusCls = i.status === 'Dipilih' ? 'badge-done' : 'badge-warn';
+        return `
+          <div class="item-card reveal-on-scroll">
+            <div class="item-top">
+              <div class="item-badges">
+                <span class="badge" style="background:${hexToSoftBg(p.color)}; color:${p.color}">${escapeHtml(p.name)}</span>
+                <span class="badge badge-format">${escapeHtml(i.format)}</span>
+                <span class="badge ${statusCls}">${escapeHtml(i.status)}</span>
+              </div>
+              <button type="button" class="btn btn-danger btn-sm" onclick="deleteIdea('${i.id}')" aria-label="Hapus ide">×</button>
+            </div>
+            <div class="item-title">${escapeHtml(i.title)}</div>
+            ${i.refLink ? `<a class="item-ref" href="${escapeHtml(i.refLink)}" target="_blank" rel="noopener noreferrer">Referensi: ${escapeHtml(i.refLink)}</a>` : ''}
+            <div class="item-footer">
+              <button type="button" class="btn btn-secondary btn-sm" onclick="toggleIdeaStatus('${i.id}')">${i.status === 'Backlog' ? 'Pilih Ide' : 'Ke Backlog'}</button>
+              <button type="button" class="btn btn-primary btn-sm" onclick="promoteIdea('${i.id}')">Kirim ke Produksi →</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function setIdeaPillarFilter(pillarId) {
+      ideaFilterPillar = pillarId;
+      renderIdeas();
+      requestAnimationFrame(() => initScrollReveal());
+    }
+
+    function toggleIdeaStatus(id) {
+      const idea = state.ideas.find(i => i.id === id);
+      if (!idea) return;
+      idea.status = idea.status === 'Backlog' ? 'Dipilih' : 'Backlog';
+      saveState();
+      renderIdeas();
+      requestAnimationFrame(() => initScrollReveal());
+      showToast(`Status ide diubah ke ${idea.status}`);
+    }
+
+    function deleteIdea(id) {
+      state.ideas = state.ideas.filter(i => i.id !== id);
+      saveState();
+      renderAll();
+      showToast('Ide dihapus');
+    }
+
+    function promoteIdea(id) {
+      const idx = state.ideas.findIndex(i => i.id === id);
+      if (idx === -1) return;
+      const idea = state.ideas[idx];
+      const newContent = {
+        id: generateId('c'),
+        title: idea.title,
+        pillarId: idea.pillarId,
+        format: idea.format || 'Reels',
+        stage: 'Naskah',
+        date: new Date().toISOString().slice(0, 10),
+        time: '17:00',
+        refLink: idea.refLink || '',
+        framework: 'PAS',
+        hook: '',
+        script: '',
+        caption: '',
+        cta: '',
+        assets: { aroll: false, broll: false, audio: false, design: false, final: false },
+        metrics: { reach: 0, saves: 0, shares: 0, clicks: 0 },
+        reflection: ''
+      };
+      state.contents.unshift(newContent);
+      state.ideas.splice(idx, 1);
+      saveState();
+      renderAll();
+      showToast('Ide dipindah ke Workshop Produksi!');
+      openWorkshop(newContent.id);
+    }
+
+    function renderCalendar() {
+      // Stage Chips untuk Pipeline
+      document.getElementById('batchStageChips').innerHTML = STAGES.map(st => {
+        const cnt = st === 'Semua' ? state.contents.length : state.contents.filter(c => c.stage === st).length;
+        return `<button type="button" class="chip ${calendarStageFilter === st ? 'active' : ''}" onclick="setCalendarStageFilter('${st}')">${st} (${cnt})</button>`;
+      }).join('');
+
+      const container = document.getElementById('calendarListContainer');
+
+      if (calendarMode === 'batching') {
+        const list = calendarStageFilter === 'Semua'
+          ? state.contents
+          : state.contents.filter(c => c.stage === calendarStageFilter);
+
+        if (!list.length) {
+          container.innerHTML = `<div class="empty-state reveal-on-scroll">Belum ada konten di tahap "${escapeHtml(calendarStageFilter)}".</div>`;
+          return;
+        }
+
+        container.innerHTML = list.map(c => {
+          const p = getPillar(c.pillarId);
+          const prog = getAssetProgress(c.assets);
+          const d = formatDateIndo(c.date);
+          const stageOptions = ACTIVE_STAGES.map(s =>
+            `<option value="${s}" ${c.stage === s ? 'selected' : ''}>${s}</option>`
+          ).join('');
+          return `
+            <div class="item-card reveal-on-scroll">
+              <div class="item-top">
+                <div class="item-badges">
+                  <span class="badge" style="background:${hexToSoftBg(p.color)}; color:${p.color}">${escapeHtml(p.name)}</span>
+                  <span class="badge badge-format">${escapeHtml(c.format)}</span>
+                </div>
+                <select class="inline-select" onchange="quickChangeStage('${c.id}', this.value)" aria-label="Ubah tahap">
+                  ${stageOptions}
+                </select>
+              </div>
+              <div class="item-title">${escapeHtml(c.title)}</div>
+              ${c.hook ? `<div class="item-hook">"${escapeHtml(c.hook)}"</div>` : ''}
+              <div class="item-footer">
+                <span>${c.date ? `${d.day} ${d.mon}${c.time ? ' • ' + c.time : ''}` : 'Belum dijadwalkan'} • Aset ${prog.done}/5</span>
+                <button type="button" class="btn btn-secondary btn-sm" onclick="openWorkshop('${c.id}')">Workshop</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      } else {
+        // Mode Kalender (berdasarkan tanggal tayang)
+        const sorted = [...state.contents].sort((a, b) => {
+          const ka = (a.date || '9999-99-99') + ' ' + (a.time || '23:59');
+          const kb = (b.date || '9999-99-99') + ' ' + (b.time || '23:59');
+          return ka.localeCompare(kb);
+        });
+
+        if (!sorted.length) {
+          container.innerHTML = `<div class="empty-state reveal-on-scroll">Kalender masih kosong. Klik "+ Konten Baru" untuk mulai menjadwalkan.</div>`;
+          return;
+        }
+
+        container.innerHTML = sorted.map(c => {
+          const d = formatDateIndo(c.date);
+          const p = getPillar(c.pillarId);
+          const badgeStageCls = c.stage === 'Tayang' ? 'badge-done' : (c.stage === 'Siap Upload' ? 'badge-warn' : 'badge-stage');
+          return `
+            <div class="item-card reveal-on-scroll" style="cursor:pointer;" onclick="openWorkshop('${c.id}')">
+              <div class="cal-row">
+                <div class="date-badge">
+                  <span class="day">${d.day}</span>
+                  <span class="mon">${d.mon}</span>
+                </div>
+                <div style="flex:1; min-width:0;">
+                  <div class="item-badges" style="margin-bottom:5px;">
+                    <span class="badge" style="background:${hexToSoftBg(p.color)}; color:${p.color}">${escapeHtml(p.name)}</span>
+                    <span class="badge badge-format">${escapeHtml(c.format)}</span>
+                    <span class="badge ${badgeStageCls}">${escapeHtml(c.stage)}</span>
+                  </div>
+                  <div class="item-title">${escapeHtml(c.title)}</div>
+                  <div style="font-size:11.5px; color:var(--text-muted);">${d.full}${c.time ? ' • ' + escapeHtml(c.time) + ' WIB' : ''}</div>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+    }
+
+    function setCalendarStageFilter(st) {
+      calendarStageFilter = st;
+      renderCalendar();
+      requestAnimationFrame(() => initScrollReveal());
+    }
+
+    function quickChangeStage(id, newStage) {
+      const c = state.contents.find(item => item.id === id);
+      if (!c) return;
+      c.stage = newStage;
+      saveState();
+      renderAll();
+      showToast(`Tahap diubah ke "${newStage}"`);
+    }
+
+    function renderEvaluate() {
+      const pub = state.contents.filter(c => c.stage === 'Tayang');
+      const totalR = pub.reduce((sum, c) => sum + Number(c.metrics?.reach || 0), 0);
+      const totalS = pub.reduce((sum, c) => sum + Number(c.metrics?.saves || 0), 0);
+      const totalSh = pub.reduce((sum, c) => sum + Number(c.metrics?.shares || 0), 0);
+
+      document.getElementById('topReachVal').textContent = totalR.toLocaleString('id-ID');
+      document.getElementById('topSavesVal').textContent = totalS.toLocaleString('id-ID');
+      document.getElementById('topSharesVal').textContent = totalSh.toLocaleString('id-ID');
+
+      const topPost = pub.length ? [...pub].sort((a, b) => Number(b.metrics?.reach || 0) - Number(a.metrics?.reach || 0))[0] : null;
+      document.getElementById('topPerformingBanner').innerHTML = topPost
+        ? `<div class="top-post-card"><strong>Top Performing Post:</strong> ${escapeHtml(topPost.title)} (${Number(topPost.metrics?.reach || 0).toLocaleString('id-ID')} Reach)</div>`
+        : '';
+
+      const logEl = document.getElementById('publishedLogContainer');
+      if (!pub.length) {
+        logEl.innerHTML = `<div class="empty-state reveal-on-scroll">Belum ada konten berstatus "Tayang". Ubah status konten ke "Tayang" untuk mencatat performanya di sini.</div>`;
+      } else {
+        logEl.innerHTML = pub.map(c => {
+          const p = getPillar(c.pillarId);
+          const m = c.metrics || { reach: 0, saves: 0, shares: 0, clicks: 0 };
+          return `
+            <div class="item-card reveal-on-scroll">
+              <div class="item-top">
+                <div class="item-badges">
+                  <span class="badge" style="background:${hexToSoftBg(p.color)}; color:${p.color}">${escapeHtml(p.name)}</span>
+                  <span class="badge badge-format">${escapeHtml(c.format)}</span>
+                </div>
+                <span style="font-size:11px; color:var(--text-muted);">${escapeHtml(c.date || '-')}</span>
+              </div>
+              <div class="item-title">${escapeHtml(c.title)}</div>
+              <div class="metrics-grid-4">
+                <div class="metric-mini">
+                  <label>Reach</label>
+                  <input type="number" min="0" value="${Number(m.reach || 0)}" onchange="updateMetric('${c.id}', 'reach', this.value)" />
+                </div>
+                <div class="metric-mini">
+                  <label>Saves</label>
+                  <input type="number" min="0" value="${Number(m.saves || 0)}" onchange="updateMetric('${c.id}', 'saves', this.value)" />
+                </div>
+                <div class="metric-mini">
+                  <label>Shares</label>
+                  <input type="number" min="0" value="${Number(m.shares || 0)}" onchange="updateMetric('${c.id}', 'shares', this.value)" />
+                </div>
+                <div class="metric-mini">
+                  <label>Klik/DM</label>
+                  <input type="number" min="0" value="${Number(m.clicks || 0)}" onchange="updateMetric('${c.id}', 'clicks', this.value)" />
+                </div>
+              </div>
+              <textarea rows="2" placeholder="Catatan refleksi 7 hari (apa yang bikin hook/isi berhasil?)..." onchange="updateReflection('${c.id}', this.value)">${escapeHtml(c.reflection || '')}</textarea>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // Fondasi Settings
+      document.getElementById('nicheInput').value = state.settings.niche || '';
+      document.getElementById('bioLinkInput').value = state.settings.bioLink || '';
+      document.getElementById('bioLinkPreview').textContent = state.settings.bioLink || '-';
+      document.getElementById('hashtagInput').value = state.settings.hashtags || '';
+      document.getElementById('hashtagPreview').textContent = state.settings.hashtags || '-';
+
+      document.getElementById('pillarSettingsContainer').innerHTML = state.settings.pillars.map((p, idx) => `
+        <div class="pillar-setting-row">
+          <input type="color" class="pillar-color-input" data-pidx="${idx}" data-field="color" value="${p.color}" />
+          <input type="text" data-pidx="${idx}" data-field="name" value="${escapeHtml(p.name)}" />
+          <input type="number" data-pidx="${idx}" data-field="target" min="0" max="100" value="${Number(p.target || 0)}" oninput="updatePillarTotalPct()" />
+        </div>
+      `).join('');
+      updatePillarTotalPct();
+      renderGhConfigForm();
+    }
+
+    function updatePillarTotalPct() {
+      let sum = 0;
+      document.querySelectorAll('#pillarSettingsContainer input[data-field="target"]').forEach(inp => {
+        sum += Number(inp.value || 0);
+      });
+      const el = document.getElementById('pillarTotalPct');
+      el.textContent = `Total: ${sum}%`;
+      el.style.color = sum === 100 ? 'var(--success)' : 'var(--warning)';
+    }
+
+    function updateMetric(id, field, val) {
+      const c = state.contents.find(item => item.id === id);
+      if (!c) return;
+      if (!c.metrics) c.metrics = { reach: 0, saves: 0, shares: 0, clicks: 0 };
+      c.metrics[field] = Math.max(0, Number(val || 0));
+      saveState();
+      renderEvaluate();
+      requestAnimationFrame(() => initScrollReveal());
+      showToast('Metrik tersimpan');
+    }
+
+    function updateReflection(id, val) {
+      const c = state.contents.find(item => item.id === id);
+      if (!c) return;
+      c.reflection = val;
+      saveState();
+      showToast('Catatan refleksi tersimpan');
+    }
+
+    // =========================================================================
+    // MODAL WORKSHOP PRODUKSI
+    // =========================================================================
+    function updateFrameworkGuide() {
+      const fw = document.getElementById('wsFramework').value;
+      document.getElementById('wsFrameworkGuide').innerHTML = FRAMEWORK_GUIDES[fw] || FRAMEWORK_GUIDES['Bebas'];
+    }
+
+    function updateWsAssetPct() {
+      const checks = ['chkAroll', 'chkBroll', 'chkAudio', 'chkDesign', 'chkFinal'];
+      const done = checks.filter(id => document.getElementById(id).checked).length;
+      const pct = Math.round((done / 5) * 100);
+      document.getElementById('wsAssetPct').textContent = `${pct}% selesai`;
+      document.getElementById('wsAssetBar').style.width = `${pct}%`;
+    }
+
+    function openWorkshop(id) {
+      populatePillarSelects();
+      deleteConfirmPending = false;
+      const delBtn = document.getElementById('wsDeleteBtn');
+      delBtn.textContent = 'Hapus';
+
+      const isNew = !id;
+      const c = isNew ? {
+        id: '', title: '', date: new Date().toISOString().slice(0, 10), time: '17:00', stage: 'Naskah',
+        pillarId: state.settings.pillars[0]?.id || 'edukasi', format: 'Reels', refLink: '',
+        framework: 'PAS', hook: '', script: '', caption: '', cta: '',
+        assets: { aroll: false, broll: false, audio: false, design: false, final: false }
+      } : state.contents.find(i => i.id === id);
+
+      if (!c) return;
+
+      document.getElementById('wsModalTitle').textContent = isNew ? 'Buat Konten Baru' : 'Workshop Produksi';
+      document.getElementById('wsId').value = c.id;
+      document.getElementById('wsTitle').value = c.title || '';
+      document.getElementById('wsDate').value = c.date || '';
+      document.getElementById('wsTime').value = c.time || '17:00';
+      document.getElementById('wsStage').value = c.stage || 'Naskah';
+      document.getElementById('wsPillar').value = c.pillarId || state.settings.pillars[0]?.id || 'edukasi';
+      document.getElementById('wsFormat').value = c.format === 'Single Post' ? 'Feed' : (c.format || 'Reels');
+      document.getElementById('wsRef').value = c.refLink || '';
+      document.getElementById('wsHook').value = c.hook || '';
+      document.getElementById('wsFramework').value = c.framework || 'PAS';
+      document.getElementById('wsScript').value = c.script || '';
+      document.getElementById('wsCaption').value = c.caption || '';
+      document.getElementById('wsCta').value = c.cta || '';
+
+      const a = c.assets || {};
+      document.getElementById('chkAroll').checked = Boolean(a.aroll);
+      document.getElementById('chkBroll').checked = Boolean(a.broll);
+      document.getElementById('chkAudio').checked = Boolean(a.audio);
+      document.getElementById('chkDesign').checked = Boolean(a.design);
+      document.getElementById('chkFinal').checked = Boolean(a.final);
+
+      delBtn.style.display = isNew ? 'none' : 'inline-flex';
+      updateFrameworkGuide();
+      updateWsAssetPct();
+      document.getElementById('workshopModal').classList.add('open');
+    }
+
+    function closeWorkshop() {
+      deleteConfirmPending = false;
+      document.getElementById('workshopModal').classList.remove('open');
+    }
+
+    // =========================================================================
+    // RENDER ALL
+    // =========================================================================
+    function renderAll() {
+      const nicheText = state.settings.niche || 'Social Media Content Planner';
+      document.getElementById('headerNicheSnippet').textContent = nicheText;
+      const sideNiche = document.getElementById('sidebarNicheText');
+      if (sideNiche) sideNiche.textContent = nicheText;
+      populatePillarSelects();
+      renderToday();
+      renderIdeas();
+      renderCalendar();
+      renderEvaluate();
+      requestAnimationFrame(() => initScrollReveal());
+    }
+
+    // =========================================================================
+    // EVENT LISTENERS
+    // =========================================================================
+    function setupEventListeners() {
+      // Bottom Nav
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+
+      // Theme Toggle
+      document.getElementById('themeToggleBtn').addEventListener('click', () => {
+        applyTheme(state.theme === 'dark' ? 'light' : 'dark');
+        saveState();
+      });
+
+      // Header Sync Button
+      document.getElementById('headerSyncBtn').addEventListener('click', () => {
+        if (!isGhConfigured()) {
+          switchTab('evaluate');
+          setEvalSubTab('data');
+          showToast('Hubungkan Private Repo GitHub Anda di sini');
+          return;
+        }
+        syncWithGitHub('smart', false);
+      });
+
+      // GitHub Sync Controls (Evaluasi -> Data)
+      document.getElementById('ghToggleTokenBtn').addEventListener('click', () => {
+        const inp = document.getElementById('ghTokenInput');
+        const btn = document.getElementById('ghToggleTokenBtn');
+        const isPw = inp.type === 'password';
+        inp.type = isPw ? 'text' : 'password';
+        btn.textContent = isPw ? 'Sembunyikan' : 'Lihat';
+      });
+
+      document.getElementById('ghSaveConnectBtn').addEventListener('click', () => {
+        const prev = loadGhConfig();
+        const cfg = {
+          owner: document.getElementById('ghOwnerInput').value.trim().replace(/^@/, ''),
+          repo: document.getElementById('ghRepoInput').value.trim().replace(/^\/+|\/+$/g, ''),
+          branch: document.getElementById('ghBranchInput').value.trim() || 'main',
+          path: document.getElementById('ghPathInput').value.trim().replace(/^\/+/, '') || 'data.json',
+          token: document.getElementById('ghTokenInput').value.trim(),
+          autoSync: document.getElementById('ghAutoSyncToggle').checked,
+          lastSha: prev.lastSha || '',
+          lastSyncedAt: prev.lastSyncedAt || ''
+        };
+        if (!cfg.owner || !cfg.repo || !cfg.token) {
+          showToast('Username, Nama Repo, dan Token wajib diisi');
+          return;
+        }
+        saveGhConfig(cfg);
+        syncWithGitHub('smart', false);
+      });
+
+      document.getElementById('ghPullBtn').addEventListener('click', () => {
+        syncWithGitHub('pull', false);
+      });
+
+      document.getElementById('ghPushBtn').addEventListener('click', () => {
+        syncWithGitHub('push', false);
+      });
+
+      document.getElementById('ghAutoSyncToggle').addEventListener('change', (e) => {
+        const cfg = loadGhConfig();
+        cfg.autoSync = e.target.checked;
+        saveGhConfig(cfg);
+        showToast(cfg.autoSync ? 'Auto-Sync diaktifkan' : 'Auto-Sync dimatikan (mode manual)');
+      });
+
+      document.getElementById('ghDisconnectBtn').addEventListener('click', () => {
+        const btn = document.getElementById('ghDisconnectBtn');
+        if (!isGhConfigured()) {
+          showToast('GitHub Sync belum terhubung');
+          return;
+        }
+        if (!ghDisconnectConfirmPending) {
+          ghDisconnectConfirmPending = true;
+          btn.textContent = 'Yakin Putus?';
+          showToast('Klik sekali lagi untuk menghapus token dari perangkat ini');
+          setTimeout(() => {
+            if (ghDisconnectConfirmPending) {
+              ghDisconnectConfirmPending = false;
+              btn.textContent = 'Putuskan';
+            }
+          }, 3500);
+          return;
+        }
+        ghDisconnectConfirmPending = false;
+        btn.textContent = 'Putuskan';
+        localStorage.removeItem(GH_CONFIG_KEY);
+        renderGhConfigForm();
+        showToast('GitHub Sync diputuskan dari perangkat ini');
+      });
+
+      // Sinkron otomatis saat internet kembali tersambung atau saat kembali ke tab/aplikasi
+      window.addEventListener('online', () => {
+        const cfg = loadGhConfig();
+        if (isGhConfigured(cfg) && cfg.autoSync) {
+          syncWithGitHub('smart', true);
+        }
+      });
+      window.addEventListener('offline', () => {
+        if (isGhConfigured()) {
+          setSyncUiStatus('offline', 'Offline', 'Status: <strong>Mode Offline</strong>. Data tetap aman di perangkat ini.');
+        }
+      });
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') {
+          const cfg = loadGhConfig();
+          if (isGhConfigured(cfg) && cfg.autoSync && navigator.onLine) {
+            syncWithGitHub('smart', true);
+          }
+        }
+      });
+
+      // Quick Idea Form
+      document.getElementById('quickIdeaForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const title = document.getElementById('ideaTitle').value.trim();
+        if (!title) return;
+        const newIdea = {
+          id: generateId('i'),
+          title,
+          refLink: document.getElementById('ideaRef').value.trim(),
+          pillarId: document.getElementById('ideaPillar').value,
+          format: document.getElementById('ideaFormat').value,
+          status: 'Backlog'
+        };
+        state.ideas.unshift(newIdea);
+        saveState();
+        e.target.reset();
+        renderAll();
+        showToast('Ide disimpan ke Bank Ide!');
+      });
+
+      // Idea Status Filter Chips
+      document.querySelectorAll('#ideaStatusChips .chip').forEach(ch => {
+        ch.addEventListener('click', () => {
+          ideaFilterStatus = ch.dataset.status;
+          renderIdeas();
+          requestAnimationFrame(() => initScrollReveal());
+        });
+      });
+
+      // Workshop Modal Events
+      document.getElementById('closeWsBtn').addEventListener('click', closeWorkshop);
+      document.getElementById('workshopModal').addEventListener('click', (e) => {
+        if (e.target.id === 'workshopModal') closeWorkshop();
+      });
+      document.getElementById('wsFramework').addEventListener('change', updateFrameworkGuide);
+
+      document.getElementById('copyCaptionBtn').addEventListener('click', () => {
+        const cap = document.getElementById('wsCaption').value.trim();
+        const cta = document.getElementById('wsCta').value.trim();
+        const combined = [cap, cta].filter(Boolean).join('\n\n');
+        copyTextValue(combined, 'Caption + CTA disalin!');
+      });
+
+      document.getElementById('wsSaveBtn').addEventListener('click', () => {
+        const id = document.getElementById('wsId').value;
+        const title = document.getElementById('wsTitle').value.trim();
+        if (!title) return showToast('Judul konten wajib diisi');
+
+        const payload = {
+          title,
+          date: document.getElementById('wsDate').value,
+          time: document.getElementById('wsTime').value,
+          stage: document.getElementById('wsStage').value,
+          pillarId: document.getElementById('wsPillar').value,
+          format: document.getElementById('wsFormat').value,
+          refLink: document.getElementById('wsRef').value.trim(),
+          hook: document.getElementById('wsHook').value.trim(),
+          framework: document.getElementById('wsFramework').value,
+          script: document.getElementById('wsScript').value,
+          caption: document.getElementById('wsCaption').value,
+          cta: document.getElementById('wsCta').value.trim(),
+          assets: {
+            aroll: document.getElementById('chkAroll').checked,
+            broll: document.getElementById('chkBroll').checked,
+            audio: document.getElementById('chkAudio').checked,
+            design: document.getElementById('chkDesign').checked,
+            final: document.getElementById('chkFinal').checked
+          }
+        };
+
+        if (id) {
+          const idx = state.contents.findIndex(c => c.id === id);
+          if (idx !== -1) {
+            state.contents[idx] = { ...state.contents[idx], ...payload };
+          }
+        } else {
+          state.contents.unshift({
+            id: generateId('c'),
+            ...payload,
+            metrics: { reach: 0, saves: 0, shares: 0, clicks: 0 },
+            reflection: ''
+          });
+        }
+
+        saveState();
+        renderAll();
+        closeWorkshop();
+        showToast('Konten berhasil disimpan!');
+      });
+
+      // Two-step delete confirmation (tanpa confirm())
+      document.getElementById('wsDeleteBtn').addEventListener('click', () => {
+        const id = document.getElementById('wsId').value;
+        if (!id) return;
+        const btn = document.getElementById('wsDeleteBtn');
+        if (!deleteConfirmPending) {
+          deleteConfirmPending = true;
+          btn.textContent = 'Yakin Hapus?';
+          showToast('Klik sekali lagi untuk menghapus konten');
+          setTimeout(() => {
+            if (deleteConfirmPending) {
+              deleteConfirmPending = false;
+              btn.textContent = 'Hapus';
+            }
+          }, 3500);
+          return;
+        }
+        state.contents = state.contents.filter(c => c.id !== id);
+        saveState();
+        renderAll();
+        closeWorkshop();
+        showToast('Konten dihapus');
+      });
+
+      // Fondasi Settings
+      document.getElementById('saveNicheBtn').addEventListener('click', () => {
+        state.settings.niche = document.getElementById('nicheInput').value.trim();
+        saveState();
+        renderAll();
+        showToast('Identitas niche disimpan');
+      });
+
+      document.getElementById('savePillarsBtn').addEventListener('click', () => {
+        document.querySelectorAll('#pillarSettingsContainer input[data-field="color"]').forEach((inp, idx) => {
+          state.settings.pillars[idx].color = inp.value || state.settings.pillars[idx].color;
+        });
+        document.querySelectorAll('#pillarSettingsContainer input[data-field="name"]').forEach((inp, idx) => {
+          state.settings.pillars[idx].name = inp.value.trim() || state.settings.pillars[idx].name;
+        });
+        document.querySelectorAll('#pillarSettingsContainer input[data-field="target"]').forEach((inp, idx) => {
+          state.settings.pillars[idx].target = Number(inp.value || 0);
+        });
+        saveState();
+        renderAll();
+        showToast('Target pilar diperbarui');
+      });
+
+      document.getElementById('saveBankBtn').addEventListener('click', () => {
+        state.settings.bioLink = document.getElementById('bioLinkInput').value.trim();
+        state.settings.hashtags = document.getElementById('hashtagInput').value.trim();
+        saveState();
+        renderEvaluate();
+        showToast('Bank Link & Hashtag disimpan');
+      });
+
+      // Data Export / Import / Reset
+      document.getElementById('exportJsonBtn').addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `plannerapp-backup-${new Date().toISOString().slice(0, 10)}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('Backup JSON diunduh');
+      });
+
+      document.getElementById('importJsonInput').addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          try {
+            const parsed = JSON.parse(ev.target.result);
+            if (!parsed || !parsed.settings || !Array.isArray(parsed.contents) || !Array.isArray(parsed.ideas)) {
+              showToast('Format file JSON tidak valid');
+              return;
+            }
+            state = parsed;
+            saveState();
+            applyTheme(state.theme);
+            renderAll();
+            showToast('Data berhasil dipulihkan!');
+          } catch (err) {
+            showToast('Gagal membaca file JSON');
+          }
+        };
+        reader.readAsText(file);
+        e.target.value = '';
+      });
+
+      // Two-step reset confirmation (tanpa confirm())
+      document.getElementById('resetDemoBtn').addEventListener('click', () => {
+        const btn = document.getElementById('resetDemoBtn');
+        if (!resetConfirmPending) {
+          resetConfirmPending = true;
+          btn.textContent = 'Klik Lagi untuk Konfirmasi Reset';
+          showToast('Semua data saat ini akan diganti data contoh');
+          setTimeout(() => {
+            if (resetConfirmPending) {
+              resetConfirmPending = false;
+              btn.textContent = 'Reset Data Contoh';
+            }
+          }, 3500);
+          return;
+        }
+        resetConfirmPending = false;
+        btn.textContent = 'Reset Data Contoh';
+        state = createDefaultState();
+        saveState();
+        applyTheme(state.theme);
+        renderAll();
+        showToast('Data dikembalikan ke contoh awal');
+      });
+
+      // Re-init scroll observer ketika ukuran layar berubah (rotasi HP/Tab atau resize browser)
+      let resizeTimer = null;
+      window.addEventListener('resize', () => {
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(() => initScrollReveal(), 180);
+      });
+    }
+
+    // =========================================================================
+    // INIT ON WINDOW LOAD
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      applyTheme(state.theme);
+      setupEventListeners();
+      renderAll();
+      initGitHubSyncOnLoad();
+    });
+  </script>
+</body>
+</html>
